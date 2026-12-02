@@ -36,3 +36,12 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Shield
+.agents/
+.claude/
+.memory/
+.skills/
+.tickets/
+.shield/
+*.local.md
