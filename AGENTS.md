@@ -1,0 +1,154 @@
+## Codebase
+
+### Purpose
+
+A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, published to npm under the `@jakezneal` scope. The packages are shared lint, format and test configuration, plus the Hola scaffolding CLI.
+
+### Packages
+
+Each package lives in `packages/<name>` with its own `package.json`. Built packages also have a `tsconfig.json`, `src/` and `dist/` build output.
+
+- `@jakezneal/hola` (`packages/hola`, built with unbuild through `build.config.ts`): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
+- `@jakezneal/eslint-config` (`packages/eslint-config`, tsup): combines the basic and Vue ESLint configs.
+- `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsup): base flat ESLint rules.
+- `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsup): Vue and accessibility ESLint rules.
+- `@jakezneal/prettier-config` (`packages/prettier-config`, tsup): shared Prettier options.
+- `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsup): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
+- `@jakezneal/typescript-config` (`packages/typescript-config`): private, holds `base.json` only, has no build and is ignored by Changesets. No package extends it yet.
+
+### Layout
+
+```text
+packages/
+  hola/
+    src/commands/            init, config, make-component, generate-readme
+    src/commands/make-component/frameworks/{vue,react}/templates/
+    playground/              separate project (not a workspace package) for trying generated components
+  eslint-config*/  prettier-config/  vue-test-utils/  typescript-config/
+scripts/make-package/        generator behind `pnpm run make:package`
+.changeset/                  Changesets config and pending changesets
+.github/                     release workflow and Dependabot config
+```
+
+### Toolchain
+
+- pnpm workspaces. `packageManager` is `pnpm@9.4.0`: inside the repo, pnpm switches to that version, and the release workflow uses it too.
+- Node `>=18`. CI uses Node 20.
+- `turbo.json` defines `build`, `lint` and `dev`, but only `build` has package scripts behind it. `build` depends on `^build`, so the ESLint configs build in dependency order.
+- Strict TypeScript, with a separate `tsconfig.json` per package.
+- Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it.
+
+### Running Hola from source
+
+```sh
+pnpm -F @jakezneal/hola run play -- --help
+```
+
+This runs `packages/hola/src/index.ts` through jiti. Hola's templates are TypeScript files that return the contents of the generated file.
+
+### Scaffolding a package
+
+```sh
+pnpm run make:package <name>
+```
+
+This copies `scripts/make-package/stubs` to `packages/<name>`, names it `@jakezneal/<name>` and fills in the README. Only run it when the task asks for a new package.
+
+### Not available yet
+
+This repository has no test runner, no type check script, no working lint task and no whole-repo format check. See Definition of Done.
+
+## Rules
+
+### Essentials
+
+- Enums are `as const` objects with a derived `<Name>Type` union. Never the `enum` keyword.
+- No `any`: use `unknown` and narrow with type guards. Exported functions, including Hola's template functions, declare their return type. Prefer `satisfies` to annotations and type assertions.
+- Comments only when absolutely necessary: to explain a non-obvious why (a workaround, an upstream bug, a constraint the code can't express). Never restate what the code does, leave commented-out code, or narrate changes ("added", "now uses"). Keep existing comments that explain a why. This applies to this repository's source, not to the comments inside the output that Hola's templates generate.
+
+### Stop and ask before you
+
+- Add, remove or upgrade a dependency in any `package.json` (root, `packages/*`, `packages/hola/playground/` or `scripts/make-package/stubs/`), or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
+- Add an environment variable. None are needed to build or develop locally.
+- Change tooling config:
+    - `.prettierrc.mjs`, `.prettierignore`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
+    - any package's `tsconfig.json`, plus `scripts/make-package/tsconfig.json` and `packages/typescript-config/base.json`
+    - `packages/hola/build.config.ts` and the tsup flags in the `build` scripts
+    - `.changeset/config.json`
+    - `.github/workflows/*` and `.github/dependabot.yml`
+- Build anything the task didn't describe.
+
+### Never
+
+- Commit `.env` files or any file that holds secrets. Common env files (`.env`, `.env.local` and `.env.*.local`) are gitignored.
+- Store API keys, tokens or other secrets in plaintext anywhere in the codebase, including tests, fixtures, Hola templates and the playground. CI reads `NPM_TOKEN` and `GITHUB_TOKEN` from GitHub Actions secrets.
+- Use `@ts-ignore` or `@ts-nocheck`. Use `@ts-expect-error` only with a description on the same line saying exactly why. The same applies to `eslint-disable-next-line <rule> -- <why>`; never disable a rule for a whole file.
+- Version or publish anything. See Changesets and releases.
+
+### Hola templates
+
+Hola's templates in `packages/hola/src/commands/make-component/frameworks/{vue,react}/templates/` generate components, spec files and Storybook stories, and are product features of the CLI. Edit them only when the task is about Hola's output. The generated code follows the Essentials above, except for the comment policy.
+
+### Changesets and releases
+
+Versioning and publishing belong to the repository owner, never to an agent.
+
+- The owner's flow: `pnpm run changeset`, then `pnpm run version`. If Hola changed, also `pnpm -F @jakezneal/hola run version`, which regenerates its README. Then `pnpm run release`.
+- The `Release` workflow runs on pushes to `main` and either opens a "Version Packages" pull request or publishes.
+- Agents never run `pnpm run version`, `pnpm run release`, `changeset version`, `changeset publish`, `pnpm publish` or `npm publish`, nor Hola's `version` or `generate:readme` scripts. They never edit `version` fields or `packages/*/CHANGELOG.md` by hand.
+- To check a package without publishing, build it, or run `pnpm pack --pack-destination <a temporary directory>` in its directory and inspect the tarball. Never leave a `.tgz` file in the repository.
+
+A change needs a changeset when it alters what a published package ships: its source, exports, dependencies or generated output. Add one by hand as `.changeset/<kebab-case-name>.md` (`pnpm run changeset` is interactive), with the package names, a bump type and a one-line summary:
+
+```md
+---
+'@jakezneal/hola': minor
+---
+
+Added a skip confirmation flag
+```
+
+Propose the bump type and leave the owner to confirm it. No changeset is needed for:
+
+- a package README change only
+- root tooling and CI
+- `scripts/make-package`
+- `AGENTS.md` and other root docs
+- `packages/hola/playground/`
+- `@jakezneal/typescript-config`, which Changesets ignores
+
+### Commits
+
+Commit only when asked. Use a gitmoji prefix and a short past-tense summary:
+
+- `✨ Added skip confirmation flag`
+- `🐛 Added Storybook version destructure to detection guard`
+- `⬆️ Upgraded c12 to 3.0.4`
+- `➕ Added @types/node to Vue Test Utils`
+- `📝 Added release instructions`
+- `🔖 Bumped version`
+
+Dependabot commits keep their default messages.
+
+## Definition of Done
+
+This section lists the checks that exist today (as at 02/12/2026). It is self-contained so it can be replaced when tests, a type check and lint are added.
+
+Run these checks in this session and read their output before reporting a task done. Never assume a check passes.
+
+1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), then `pnpm run build`. Note the results.
+2. `pnpm run build` exits 0.
+3. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage.
+4. `pnpm exec prettier --check --ignore-unknown <each file you changed>` exits 0. Run it after a build, because the config imports the built `@jakezneal/prettier-config`.
+    - Fix formatting with `pnpm exec prettier --write --ignore-unknown <files>`. Never use `pnpm run format`, which rewrites unrelated files.
+    - If Prettier can't load its config, report formatting as "not verified".
+5. Report each of these as "not available", never as passed:
+    - tests: there is no test runner
+    - type check: there is no script, and running `tsc` fails in some packages on third-party declaration files
+    - lint: `pnpm run lint` exits 0 without running any task, so it is not evidence
+    - a whole-repo format check: existing files fail it
+6. No `any`, secrets or unnecessary comments introduced. A changeset is added when one is needed. Nothing is versioned or published.
+
+Pre-existing issues in files you didn't touch are out of scope: don't fix them unless asked, and don't let them block you.
+
+When every applicable check is satisfied, reply with `Done.` and one line of evidence. If your workflow defines its own report format, use that and give the same evidence. If a check fails or can't run, don't claim done: report exactly what failed and stop. Keep any longer reply short.
