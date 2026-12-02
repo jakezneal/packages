@@ -26,7 +26,7 @@ export const generateTemplateData = ({
     );
 
     if (storybookDetected) {
-        const [_, storybookVersion] = Object.entries(dependencies).find(
+        const [, storybookVersion] = Object.entries(dependencies).find(
             ([name]) => name === 'storybook',
         ) as string[];
 

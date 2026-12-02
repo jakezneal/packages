@@ -34,7 +34,7 @@ export interface FrameworkCoreModuleRunConfig
     testsTemplate: (value: TemplateData) => string;
 }
 
-export interface FrameworkModuleEjectConfig extends FileNames {}
+export type FrameworkModuleEjectConfig = FileNames;
 
 export type FrameworkModule = {
     run: (config: FrameworkCoreModuleConfig) => Promise<void>;

@@ -78,6 +78,5 @@ export async function promptScope(
 
             console.error(e);
         }
-    } finally {
     }
 }

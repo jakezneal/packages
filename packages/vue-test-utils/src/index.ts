@@ -8,6 +8,7 @@ export const setPlugins = (plugins = {}) => {
     merge(globalConfig.global.plugins, plugins);
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
 export const setWrapperPlugins = (plugins: Record<string, any> = {}) => {
     Object.entries(plugins).forEach(([, value]) => {
         globalConfig.plugins.VueWrapper.install(value);

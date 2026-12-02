@@ -4,9 +4,9 @@ A set of utility functions for improved DX when writing tests using Vue.js and V
 
 ## Works with the following tech stack
 
--   Vite
--   `@vue/test-utils`
--   Vitest
+- Vite
+- `@vue/test-utils`
+- Vitest
 
 ## Installation
 

@@ -17,12 +17,6 @@ const main = defineCommand({
         description: '👋 Hola',
     },
 
-    setup({ rawArgs }: any) {
-        if (rawArgs.length) {
-            return;
-        }
-    },
-
     subCommands: {
         init: () => import('./commands/init').then((r) => r.default),
         'make:component': () =>

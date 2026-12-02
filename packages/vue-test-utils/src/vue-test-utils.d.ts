@@ -8,10 +8,12 @@ declare module '@vue/test-utils' {
         findComponentByTestId(
             component: ComponentOptions,
             testId: string,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
         ): VueWrapper<any, any>;
         findAllComponentsByTestId(
             component: ComponentOptions,
             testId: string,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
         ): VueWrapper<any, any>;
     }
 }

@@ -32,11 +32,13 @@ scripts/make-package/        generator behind `pnpm run make:package`
 
 ### Toolchain
 
-- pnpm workspaces. `packageManager` is `pnpm@9.4.0`: inside the repo, pnpm switches to that version, and the release workflow uses it too.
-- Node `>=18`. CI uses Node 20.
-- `turbo.json` defines `build`, `lint` and `dev`, but only `build` has package scripts behind it. `build` depends on `^build`, so the ESLint configs build in dependency order.
-- Strict TypeScript, with a separate `tsconfig.json` per package.
-- Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it.
+- pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and the release workflow uses it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
+- Dependency build scripts are blocked unless listed in `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is allowed.
+- Node `>=18`. CI uses Node 26.
+- `turbo.json` defines `build`, `typecheck`, `lint` and `dev`. `build` and `typecheck` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order. `dev` has no package scripts behind it.
+- Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
+- ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
+- Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
 
 ### Running Hola from source
 
@@ -56,7 +58,7 @@ This copies `scripts/make-package/stubs` to `packages/<name>`, names it `@jakezn
 
 ### Not available yet
 
-This repository has no test runner, no type check script, no working lint task and no whole-repo format check. See Definition of Done.
+This repository has no test runner, so there is no test check. See Definition of Done.
 
 ## Rules
 
@@ -71,7 +73,7 @@ This repository has no test runner, no type check script, no working lint task a
 - Add, remove or upgrade a dependency in any `package.json` (root, `packages/*`, `packages/hola/playground/` or `scripts/make-package/stubs/`), or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
-    - `.prettierrc.mjs`, `.prettierignore`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
+    - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
     - any package's `tsconfig.json`, plus `scripts/make-package/tsconfig.json` and `packages/typescript-config/base.json`
     - `packages/hola/build.config.ts` and the tsup flags in the `build` scripts
     - `.changeset/config.json`
@@ -132,22 +134,16 @@ Dependabot commits keep their default messages.
 
 ## Definition of Done
 
-This section lists the checks that exist today (as at 02/12/2026). It is self-contained so it can be replaced when tests, a type check and lint are added.
-
 Run these checks in this session and read their output before reporting a task done. Never assume a check passes.
 
-1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), then `pnpm run build`. Note the results.
+1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), `pnpm run build`, `pnpm run typecheck` and `pnpm run check`. Note the results.
 2. `pnpm run build` exits 0.
-3. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage.
-4. `pnpm exec prettier --check --ignore-unknown <each file you changed>` exits 0. Run it after a build, because the config imports the built `@jakezneal/prettier-config`.
+3. `pnpm run typecheck` has no new errors against the baseline (none, if the baseline was clean).
+4. `pnpm run check` exits 0. It runs a read-only Prettier check across the repo, then lint with zero warnings allowed.
     - Fix formatting with `pnpm exec prettier --write --ignore-unknown <files>`. Never use `pnpm run format`, which rewrites unrelated files.
-    - If Prettier can't load its config, report formatting as "not verified".
-5. Report each of these as "not available", never as passed:
-    - tests: there is no test runner
-    - type check: there is no script, and running `tsc` fails in some packages on third-party declaration files
-    - lint: `pnpm run lint` exits 0 without running any task, so it is not evidence
-    - a whole-repo format check: existing files fail it
+5. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage. This needs the pinned pnpm version.
 6. No `any`, secrets or unnecessary comments introduced. A changeset is added when one is needed. Nothing is versioned or published.
+7. Tests: there is no test runner, so report tests as "not available", never as passed.
 
 Pre-existing issues in files you didn't touch are out of scope: don't fix them unless asked, and don't let them block you.
 

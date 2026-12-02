@@ -1,5 +1,5 @@
 import type { Linter } from 'eslint';
-// @ts-ignore
+// @ts-expect-error -- eslint-plugin-i ships no type declarations
 import * as pluginImport from 'eslint-plugin-i';
 
 const config: Linter.Config = {
