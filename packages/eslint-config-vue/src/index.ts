@@ -1,8 +1,12 @@
 import type { Linter } from 'eslint';
 import pluginVue from 'eslint-plugin-vue';
 import pluginVueAccessibility from 'eslint-plugin-vuejs-accessibility';
+import vueParser from 'vue-eslint-parser';
 
 const config: Linter.Config = {
+    files: ['**/*.vue'],
+    languageOptions: { parser: vueParser, sourceType: 'module' },
+    processor: 'vue/vue',
     plugins: {
         vue: pluginVue,
         'vuejs-accessibility':
@@ -11,6 +15,8 @@ const config: Linter.Config = {
             ],
     },
     rules: {
+        // The core rule clashes with vue/script-indent's baseIndent in .vue files
+        indent: 'off',
         'vue/no-console': [1],
         'vue/attribute-hyphenation': [1, 'always'],
         'vue/attributes-order': [
@@ -96,7 +102,6 @@ const config: Linter.Config = {
         'vue/no-side-effects-in-computed-properties': [1],
         'vue/no-textarea-mustache': [1],
         'vue/no-unused-vars': [1],
-        'vue/script-setup-uses-vars': [1],
         'vue/no-v-html': [0],
         'vue/object-curly-spacing': [1, 'always'],
         'vue/order-in-components': [
@@ -138,7 +143,7 @@ const config: Linter.Config = {
         ],
         'vue/this-in-template': [1, 'never'],
         'vue/v-bind-style': [1, 'shorthand'],
-        'vue/v-on-function-call': [1, 'never'],
+        'vue/v-on-handler-style': [1, ['method', 'inline']],
         'vue/v-on-style': [1, 'shorthand'],
         'vue/multi-word-component-names': ['error'],
         'vue/no-arrow-functions-in-watch': ['error'],

@@ -106,6 +106,9 @@ importers:
       eslint-plugin-vuejs-accessibility:
         specifier: ^2.4.1
         version: 2.4.1(eslint@9.30.1(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0)
+      vue-eslint-parser:
+        specifier: ^10.5.1
+        version: 10.5.1(eslint@9.30.1(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0)
     devDependencies:
       '@types/eslint':
         specifier: ^9.6.1
@@ -5507,13 +5510,13 @@ snapshots:
 
   vue-eslint-parser@10.5.1(eslint@9.30.1(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
-      debug: 4.4.1(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@7.2.0)
       eslint: 9.30.1(jiti@2.4.2)(supports-color@7.2.0)
       eslint-scope: 8.4.0
-      eslint-visitor-keys: 4.2.1
+      eslint-visitor-keys: 5.0.1
       espree: 10.4.0
       esquery: 1.6.0
-      semver: 7.7.2
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
