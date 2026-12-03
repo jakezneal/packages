@@ -1,5 +1,11 @@
 # @jakezneal/hola
 
+## 1.10.1
+
+### Patch Changes
+
+- 420b9c4: Fixed existing lint violations without changing behaviour
+
 ## 1.10.0
 
 ### Minor Changes

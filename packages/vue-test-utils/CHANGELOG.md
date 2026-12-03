@@ -1,5 +1,11 @@
 # @jakezneal/vue-test-utils
 
+## 0.3.2
+
+### Patch Changes
+
+- 420b9c4: Fixed existing lint violations without changing behaviour
+
 ## 0.3.1
 
 ### Patch Changes
