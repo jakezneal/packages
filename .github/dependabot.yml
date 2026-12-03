@@ -56,3 +56,17 @@ updates:
       open-pull-requests-limit: 10
       labels:
           - 'dependencies'
+
+    - package-ecosystem: github-actions
+      directory: '/'
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 10
+      labels:
+          - 'dependencies'
+      cooldown:
+          default-days: 7
+      ignore:
+          # changesets/action v2 requires Changesets v3; this repository uses @changesets/cli 2
+          - dependency-name: 'changesets/action'
+            update-types: ['version-update:semver-major']
