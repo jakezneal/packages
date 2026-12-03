@@ -1,3 +1,4 @@
+import * as tsParser from '@typescript-eslint/parser';
 import type { Linter } from 'eslint';
 import pluginVue from 'eslint-plugin-vue';
 import pluginVueAccessibility from 'eslint-plugin-vuejs-accessibility';
@@ -5,7 +6,11 @@ import vueParser from 'vue-eslint-parser';
 
 const config: Linter.Config = {
     files: ['**/*.vue'],
-    languageOptions: { parser: vueParser, sourceType: 'module' },
+    languageOptions: {
+        parser: vueParser,
+        parserOptions: { parser: { ts: tsParser } },
+        sourceType: 'module',
+    },
     processor: 'vue/vue',
     plugins: {
         vue: pluginVue,

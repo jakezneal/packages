@@ -36,5 +36,8 @@
     "dependencies": {
         "@jakezneal/eslint-config-basic": "workspace:*",
         "@jakezneal/eslint-config-vue": "workspace:*"
+    },
+    "peerDependencies": {
+        "typescript": ">=4.8.4"
     }
 }
