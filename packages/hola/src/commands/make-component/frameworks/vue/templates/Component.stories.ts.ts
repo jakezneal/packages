@@ -1,13 +1,12 @@
 import type { TemplateData } from '../../../types';
 
-export default (value: TemplateData) => `/**
+export default (value: TemplateData): string => `/**
  * Stories for ${value.component.name.pascal}.
  *
  * @see https://storybook.js.org/docs/vue/essentials/controls
  */
 
 import type { Meta, StoryObj } from ${value.storybookV9 ? "'@storybook/vue3-vite'" : "'@storybook/vue3'"};
-import { argsKeys } from '${value.paths.fromRoot('.storybook/helpers/index.ts')}';
 import ${value.component.name.pascal}, { type ${value.component.name.pascal}Props } from './${value.component.name.pascal}.vue';
 
 const meta = {
@@ -42,10 +41,8 @@ const meta = {
      *
      * @see https://storybook.js.org/docs/api/csf?renderer=vue
      */
-    render: (args: ${value.component.name.pascal}Props, { argTypes }) => ({
+    render: (args: ${value.component.name.pascal}Props) => ({
         name: '${value.component.name.kebab}-story',
-
-        props: argsKeys({ ...args, ...argTypes }),
 
         components: { ${value.component.name.pascal} },
 

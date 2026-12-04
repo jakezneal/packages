@@ -1,6 +1,6 @@
 import type { TemplateData } from '../../../types';
 
-export default (value: TemplateData) => `/**
+export default (value: TemplateData): string => `/**
  * Stories for ${value.component.name.pascal}.
  *
  * @see https://storybook.js.org/docs/react/essentials/controls
@@ -42,7 +42,7 @@ const meta = {
      * @see https://storybook.js.org/docs/api/csf?renderer=react
      */
     render: (args) => {
-        return <${value.component.name.pascal} {...args} />
+        return <${value.component.name.pascal} {...args} />;
     },
 } satisfies Meta<${value.component.name.pascal}Props>;
 
