@@ -2,17 +2,23 @@
 
 import { defineCommand, runMain } from 'citty';
 import { readFileSync } from 'fs';
-import { join } from 'pathe';
-import type { PackageJson } from 'type-fest';
 
-const pkgFile = join(process.cwd(), 'package.json');
-const pkg: PackageJson = JSON.parse(readFileSync(pkgFile, 'utf-8'));
+// A JSON import would make unbuild emit the build into dist/src
+const holaPackage: unknown = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
+);
 
-const { name, version } = pkg;
+const version =
+    typeof holaPackage === 'object' &&
+    holaPackage !== null &&
+    'version' in holaPackage &&
+    typeof holaPackage.version === 'string'
+        ? holaPackage.version
+        : undefined;
 
 const main = defineCommand({
     meta: {
-        name,
+        name: 'hola',
         version,
         description: '👋 Hola',
     },
