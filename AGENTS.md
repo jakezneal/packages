@@ -27,14 +27,15 @@ packages/
   eslint-config*/  prettier-config/  vue-test-utils/  typescript-config/
 scripts/make-package/        generator behind `pnpm run make:package`
 .changeset/                  Changesets config and pending changesets
-.github/                     release workflow and Dependabot config
+.github/                     CI and release workflows and Dependabot config
 ```
 
 ### Toolchain
 
-- pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and the release workflow uses it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
+- pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
 - Dependency build scripts are blocked unless listed in `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is allowed.
-- Node `>=18`. CI uses Node 26.
+- Node `>=18`. `.node-version` sets Node 26, which both workflows read.
+- CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check` and Hola's `--help`.
 - `turbo.json` defines `build`, `typecheck`, `lint` and `dev`. `build` and `typecheck` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order. `dev` has no package scripts behind it.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
 - ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
