@@ -9,7 +9,7 @@ export const writeConfig = async ({
     initialise = true,
 }: {
     initialise?: boolean;
-}) => {
+}): Promise<boolean> => {
     const rootDir = process.cwd();
     const configPath = resolve(rootDir, './.hola.config.js');
     const packageJson = JSON.parse(
@@ -20,6 +20,10 @@ export const writeConfig = async ({
         ...(packageJson.dependencies ?? {}),
         ...(packageJson.devDependencies ?? {}),
     };
+
+    const withoutTerminal = initialise
+        ? "Can't ask the setup questions without a terminal. Run hola init in a terminal"
+        : "Can't ask for the framework without a terminal. Set framework in the Hola config, or run hola init in a terminal";
 
     const run = async () => {
         const reactDetected = Object.keys(dependencies).some((name) =>
@@ -45,6 +49,7 @@ export const writeConfig = async ({
 
         const framework = (await select({
             message: 'Select framework:',
+            withoutTerminal,
             options: frameworks,
             initialValue: reactDetected
                 ? 'react'
@@ -62,6 +67,7 @@ export const writeConfig = async ({
 
             const hasStorybook = await confirm({
                 message: 'Does this project use storybook?',
+                withoutTerminal,
                 initialValue: storybookDetected,
             });
 
@@ -71,17 +77,20 @@ export const writeConfig = async ({
 
             const hasTests = await confirm({
                 message: 'Does this project have unit tests?',
+                withoutTerminal,
                 initialValue: vitestDetected,
             });
 
             const defaultPath = await text({
                 message: 'Define a default component path (optional)',
+                withoutTerminal,
                 placeholder: 'e.g. src/components',
                 initialValue: undefined,
             });
 
             const prefix = await text({
                 message: 'Define a component name prefix (optional)',
+                withoutTerminal,
                 placeholder: 'e.g. Ext',
                 initialValue: undefined,
             });
@@ -119,7 +128,7 @@ export default config;`,
         );
     };
 
-    await promptScope(async ({ intro, outro }) => {
+    return promptScope(async ({ intro, outro }) => {
         if (initialise) {
             intro('👋 Hola. Creating config...');
         }

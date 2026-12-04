@@ -16,6 +16,8 @@ const frameworks = {
 
 const absolutePathPattern = /^(?:[a-zA-Z]:|[\\/])/;
 
+const emptyPathMessage = 'Enter a component path, like ui/AppAlert';
+
 export default defineCommand({
     meta: {
         name: 'make:component',
@@ -60,7 +62,9 @@ export default defineCommand({
         if (!framework) {
             log.error('Framework not specified in config');
 
-            await writeConfig({ initialise: false });
+            if (!(await writeConfig({ initialise: false }))) {
+                return;
+            }
 
             holaConfig = await config();
             framework = frameworks[holaConfig.framework];
@@ -80,6 +84,7 @@ export default defineCommand({
 
         if (!holaConfig.prefix && args.skipPrefix) {
             log.error('Prefix is not defined in the config');
+            process.exitCode = 1;
 
             return;
         }
@@ -89,13 +94,28 @@ export default defineCommand({
         let componentName = '';
 
         const componentNameValidation = async ({ prompt = true }) => {
-            let providedComponentPath = componentPath;
+            let providedComponentPath: string | undefined = componentPath;
 
             if (prompt) {
                 providedComponentPath = await text({
                     message: 'Component path:',
                     placeholder: 'ui/AppAlert',
+                    withoutTerminal:
+                        "Can't ask for the component path without a terminal. Pass it as an argument, like hola make:component ui/AppAlert",
+                    // clack passes undefined when nothing was typed
+                    validate: (value: string | undefined) =>
+                        value?.trim() ? undefined : emptyPathMessage,
                 });
+            }
+
+            providedComponentPath = (providedComponentPath ?? '').trim();
+
+            if (!providedComponentPath) {
+                log.error(emptyPathMessage);
+
+                await componentNameValidation({});
+
+                return;
             }
 
             const [providedComponentName] = providedComponentPath
@@ -149,15 +169,15 @@ export default defineCommand({
             intro('make:component');
         }
 
-        await componentNameValidation({ prompt: !path });
-
-        log.info(
-            `📚 Stories: ${holaConfig?.features?.storybook ? 'yes' : 'no'}`,
-        );
-
-        log.info(`🧪 Tests: ${holaConfig?.features?.tests ? 'yes' : 'no'}`);
-
         await promptScope(async ({ outro, intro }) => {
+            await componentNameValidation({ prompt: !path });
+
+            log.info(
+                `📚 Stories: ${holaConfig?.features?.storybook ? 'yes' : 'no'}`,
+            );
+
+            log.info(`🧪 Tests: ${holaConfig?.features?.tests ? 'yes' : 'no'}`);
+
             intro(`Generating component boilerplate for ${componentName}`);
 
             note(componentName, 'Component name:');
@@ -166,6 +186,8 @@ export default defineCommand({
             if (!args.skipConfirmation) {
                 const confirmed = await confirm({
                     message: 'Is the above correct?',
+                    withoutTerminal:
+                        "Can't ask for confirmation without a terminal. Pass --skipConfirmation to generate the component without it",
                 });
 
                 if (!confirmed) {

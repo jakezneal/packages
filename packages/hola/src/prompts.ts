@@ -4,6 +4,7 @@ import {
     select as _select,
     text as _text,
     isCancel,
+    log,
     outro,
     type ConfirmOptions,
     type TextOptions,
@@ -22,6 +23,18 @@ interface SelectOptions<Options extends Option<Value>[], Value> {
 }
 
 export const PROMPT_CANCELLED = 'PROMPT_CANCELLED';
+export const PROMPT_NEEDS_TERMINAL = 'PROMPT_NEEDS_TERMINAL';
+
+type WithoutTerminal = { withoutTerminal: string };
+
+function ensureTerminal(withoutTerminal: string) {
+    if (!process.stdin.isTTY) {
+        const error = new Error(withoutTerminal);
+        error.name = PROMPT_NEEDS_TERMINAL;
+
+        throw error;
+    }
+}
 
 function bailIfCancelled<Value>(promptResponse: symbol | Value) {
     if (isCancel(promptResponse)) {
@@ -34,17 +47,31 @@ function bailIfCancelled<Value>(promptResponse: symbol | Value) {
     return promptResponse;
 }
 
-export async function select<Options extends Option<Value>[], Value>(
-    options: SelectOptions<Options, Value>,
-) {
+export async function select<Options extends Option<Value>[], Value>({
+    withoutTerminal,
+    ...options
+}: SelectOptions<Options, Value> & WithoutTerminal): Promise<Value> {
+    ensureTerminal(withoutTerminal);
+
     return bailIfCancelled(await _select(options));
 }
 
-export async function confirm(options: ConfirmOptions) {
+export async function confirm({
+    withoutTerminal,
+    ...options
+}: ConfirmOptions & WithoutTerminal): Promise<boolean> {
+    ensureTerminal(withoutTerminal);
+
     return bailIfCancelled(await _confirm(options));
 }
 
-export async function text(options: TextOptions) {
+// clack resolves undefined, not an empty string, when nothing was typed
+export async function text({
+    withoutTerminal,
+    ...options
+}: TextOptions & WithoutTerminal): Promise<string | undefined> {
+    ensureTerminal(withoutTerminal);
+
     return bailIfCancelled(await _text(options));
 }
 
@@ -57,26 +84,29 @@ export async function promptScope(
         intro: typeof intro;
         outro: typeof outro;
     }) => Promise<void>,
-) {
+): Promise<boolean> {
     try {
         await run({
             intro,
             outro,
         });
+
+        return true;
     } catch (e) {
-        if (
-            typeof e === 'object' &&
-            e &&
-            'name' in e &&
-            typeof e.name === 'string'
-        ) {
-            if (e.name === PROMPT_CANCELLED) {
-                outro('Cancelled');
+        if (e instanceof Error && e.name === PROMPT_CANCELLED) {
+            outro('Cancelled');
 
-                return;
-            }
+            return false;
+        }
 
+        process.exitCode = 1;
+
+        if (e instanceof Error && e.name === PROMPT_NEEDS_TERMINAL) {
+            log.error(e.message);
+        } else {
             console.error(e);
         }
+
+        return false;
     }
 }

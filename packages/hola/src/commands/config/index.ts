@@ -1,6 +1,6 @@
 import { log } from '@clack/prompts';
 import { defineCommand } from 'citty';
-import config from '../../config';
+import { loadHolaConfig } from '../../config';
 import { promptScope } from '../../prompts.js';
 
 export default defineCommand({
@@ -10,15 +10,16 @@ export default defineCommand({
     },
 
     async run() {
-        const holaConfig = await config();
+        const { config, configFileFound } = await loadHolaConfig();
 
         await promptScope(async ({ intro, outro }) => {
             intro('Current Hola config:');
 
-            if (!holaConfig) {
+            if (!configFileFound) {
                 log.error('No config file found');
+                process.exitCode = 1;
             } else {
-                log.info(JSON.stringify(holaConfig, null, 4));
+                log.info(JSON.stringify(config, null, 4));
             }
 
             outro('');

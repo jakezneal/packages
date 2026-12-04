@@ -1,23 +1,26 @@
 import { loadConfig } from 'c12';
+import { existsSync } from 'fs';
+import { resolve } from 'pathe';
 import type { HolaConfig } from './types';
 
-const config = async () => {
-    const { config } = await loadConfig<HolaConfig>({
+export const loadHolaConfig = async (): Promise<{
+    config: HolaConfig;
+    configFileFound: boolean;
+}> => {
+    const { config, configFile, cwd } = await loadConfig<HolaConfig>({
         name: 'hola',
         configFile: '.hola.config',
     });
 
-    return config;
+    return {
+        config,
+        // c12 returns the unresolved configFile name when no file matches
+        configFileFound:
+            configFile !== undefined &&
+            existsSync(resolve(cwd ?? process.cwd(), configFile)),
+    };
 };
 
-export const configExists = async () => {
-    return (await config()) === null;
-};
-
-export const ensureConfigExists = async () => {
-    if (!(await configExists())) {
-        process.exit(1);
-    }
-};
+const config = async (): Promise<HolaConfig> => (await loadHolaConfig()).config;
 
 export default config;
