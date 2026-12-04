@@ -2,6 +2,11 @@
     "name": "@jakezneal/hola",
     "version": "1.10.1",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/hola"
+    },
     "sideEffects": false,
     "type": "module",
     "exports": {

@@ -2,6 +2,11 @@
     "name": "@jakezneal/vue-test-utils",
     "version": "0.3.2",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/vue-test-utils"
+    },
     "exports": {
         ".": {
             "import": "./dist/index.mjs",

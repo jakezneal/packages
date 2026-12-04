@@ -2,6 +2,11 @@
     "name": "@jakezneal/eslint-config-basic",
     "version": "0.1.1",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/eslint-config-basic"
+    },
     "exports": {
         ".": {
             "import": "./dist/index.mjs",

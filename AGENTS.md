@@ -83,7 +83,7 @@ This repository has no test runner, so there is no test check. See Definition of
 ### Never
 
 - Commit `.env` files or any file that holds secrets. Common env files (`.env`, `.env.local` and `.env.*.local`) are gitignored.
-- Store API keys, tokens or other secrets in plaintext anywhere in the codebase, including tests, fixtures, Hola templates and the playground. CI reads `NPM_TOKEN` and `GITHUB_TOKEN` from GitHub Actions secrets.
+- Store API keys, tokens or other secrets in plaintext anywhere in the codebase, including tests, fixtures, Hola templates and the playground. CI publishes to npm through trusted publishing (GitHub OIDC), so CI stores no npm token, and uses only `GITHUB_TOKEN` from GitHub Actions.
 - Use `@ts-ignore` or `@ts-nocheck`. Use `@ts-expect-error` only with a description on the same line saying exactly why. The same applies to `eslint-disable-next-line <rule> -- <why>`; never disable a rule for a whole file.
 - Version or publish anything. See Changesets and releases.
 
@@ -97,6 +97,7 @@ Versioning and publishing belong to the repository owner, never to an agent.
 
 - The owner's flow: `pnpm run changeset`, then `pnpm run version`. If Hola changed, also `pnpm -F @jakezneal/hola run version`, which regenerates its README. Then `pnpm run release`.
 - The `Release` workflow runs on pushes to `main` and either opens a "Version Packages" pull request or publishes.
+- The `Release` workflow publishes with npm trusted publishing. The release job's `id-token: write` gives `pnpm publish` a short-lived OIDC credential, and pnpm attaches provenance, which npm verifies against each published package's `repository` field. The owner sets up each package on npmjs.com (Settings, then Trusted publishing, then GitHub Actions: user `jakezneal`, repository `packages`, workflow `release.yml`, no environment, direct `npm publish` allowed). A new package needs a `repository` field and its own trusted publisher before CI can publish it. A trusted publisher can only be added once the package exists on npm, so the owner publishes a new package's first version by hand.
 - Agents never run `pnpm run version`, `pnpm run release`, `changeset version`, `changeset publish`, `pnpm publish` or `npm publish`, nor Hola's `version` or `generate:readme` scripts. They never edit `version` fields or `packages/*/CHANGELOG.md` by hand.
 - To check a package without publishing, build it, or run `pnpm pack --pack-destination <a temporary directory>` in its directory and inspect the tarball. Never leave a `.tgz` file in the repository.
 
