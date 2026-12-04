@@ -1,7 +1,7 @@
 {
     "$schema": "https://turbo.build/schema.json",
     "ui": "tui",
-    "globalDependencies": ["eslint.config.mjs"],
+    "globalDependencies": ["eslint.config.mjs", "tsconfig.base.json"],
     "tasks": {
         "build": {
             "dependsOn": ["^build"],

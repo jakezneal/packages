@@ -184,8 +184,6 @@ importers:
         specifier: ^5.8.3
         version: 5.8.3
 
-  packages/typescript-config: {}
-
   packages/vue-test-utils:
     dependencies:
       '@types/lodash.merge':

@@ -6,7 +6,7 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 
 ### Packages
 
-Each package lives in `packages/<name>` with its own `package.json`. Built packages also have a `tsconfig.json`, `src/` and `dist/` build output.
+Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
 - `@jakezneal/hola` (`packages/hola`, built with unbuild through `build.config.ts`): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsup): combines the basic and Vue ESLint configs.
@@ -14,7 +14,6 @@ Each package lives in `packages/<name>` with its own `package.json`. Built packa
 - `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsup): Vue and accessibility ESLint rules.
 - `@jakezneal/prettier-config` (`packages/prettier-config`, tsup): shared Prettier options.
 - `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsup): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
-- `@jakezneal/typescript-config` (`packages/typescript-config`): private, holds `base.json` only, has no build and is ignored by Changesets. No package extends it yet.
 
 ### Layout
 
@@ -24,7 +23,8 @@ packages/
     src/commands/            init, config, make-component, generate-readme
     src/commands/make-component/frameworks/{vue,react}/templates/
     playground/              separate project (not a workspace package) for trying generated components
-  eslint-config*/  prettier-config/  vue-test-utils/  typescript-config/
+  eslint-config*/  prettier-config/  vue-test-utils/
+tsconfig.base.json           shared compiler options, extended by every tsconfig
 scripts/make-package/        generator behind `pnpm run make:package`
 .changeset/                  Changesets config and pending changesets
 .github/                     CI and release workflows and Dependabot config
@@ -75,7 +75,7 @@ This repository has no test runner, so there is no test check. See Definition of
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
-    - any package's `tsconfig.json`, plus `scripts/make-package/tsconfig.json` and `packages/typescript-config/base.json`
+    - any package's `tsconfig.json`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
     - `packages/hola/build.config.ts` and the tsup flags in the `build` scripts
     - `.changeset/config.json`
     - `.github/workflows/*` and `.github/dependabot.yml`
@@ -119,7 +119,6 @@ Propose the bump type and leave the owner to confirm it. No changeset is needed 
 - `scripts/make-package`
 - `AGENTS.md` and other root docs
 - `packages/hola/playground/`
-- `@jakezneal/typescript-config`, which Changesets ignores
 
 ### Commits
 
