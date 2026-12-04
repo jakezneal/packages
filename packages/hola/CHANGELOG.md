@@ -1,5 +1,11 @@
 # @jakezneal/hola
 
+## 1.10.2
+
+### Patch Changes
+
+- 4a6ed0e: Fixed Storybook version detection for make:component, which no longer crashes when the storybook package is missing
+
 ## 1.10.1
 
 ### Patch Changes
