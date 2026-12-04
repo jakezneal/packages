@@ -1,22 +1,58 @@
-import { execSync } from 'child_process';
-import { readFileSync, writeFileSync } from 'fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const templateFile = readFileSync(`${__dirname}/README.md`, 'utf8');
-const outputFile = `${__dirname}/../../../README.md`;
+const placeholder = '{{HOLA_OUTPUT}}';
 
-(() => {
-    try {
-        const output = execSync('NO_COLOR=1 pnpm play --help', {
-            cwd: process.cwd(),
-            encoding: 'utf-8',
-        });
+const generatorDir = fileURLToPath(new URL('.', import.meta.url));
+const holaDir = resolve(generatorDir, '../../..');
 
-        const commandOutput = output.split('\n').slice(2, -2).join('\n');
+const generate = (): void => {
+    const template = readFileSync(resolve(generatorDir, 'README.md'), 'utf8');
 
-        const readme = templateFile.replace('{{HOLA_OUTPUT}}', commandOutput);
-
-        writeFileSync(outputFile, readme);
-    } catch (e) {
-        console.log(e);
+    if (!template.includes(placeholder)) {
+        throw new Error(
+            `The README template has no ${placeholder} placeholder`,
+        );
     }
-})();
+
+    // Runs the entry directly because the package manager's script banner differs between versions
+    const output = execFileSync(
+        process.execPath,
+        [
+            '--import',
+            'jiti/register',
+            resolve(holaDir, 'src/index.ts'),
+            '--help',
+        ],
+        {
+            cwd: holaDir,
+            encoding: 'utf8',
+            env: { ...process.env, NO_COLOR: '1' },
+            stdio: ['ignore', 'pipe', 'inherit'],
+        },
+    );
+
+    const commandOutput = output
+        .split(/\r?\n/)
+        .map((line) => line.trimEnd())
+        .join('\n')
+        .replace(/^\n+|\n+$/g, '');
+
+    if (commandOutput === '') {
+        throw new Error('Hola printed no help output');
+    }
+
+    writeFileSync(
+        resolve(holaDir, 'README.md'),
+        template.replace(placeholder, () => commandOutput),
+    );
+};
+
+try {
+    generate();
+} catch (error: unknown) {
+    console.error(error);
+    process.exitCode = 1;
+}

@@ -17,17 +17,15 @@ pnpm dlx @jakezneal/hola
 ## Commands
 
 ```txt
-> jiti ./src/index.ts "--help"
-
-👋 Hola (@jakezneal/hola v1.9.3)
+👋 Hola (@jakezneal/hola v1.10.2)
 
 USAGE @jakezneal/hola init|make:component|config
 
 COMMANDS
 
             init    Initialise a new Hola config in the current directory
-  make:component    Generate a component from boilerplate                
-          config    Output the current Hola config                       
+  make:component    Generate a component from boilerplate
+          config    Output the current Hola config
 
 Use @jakezneal/hola <command> --help for more information about a command.
 ```
