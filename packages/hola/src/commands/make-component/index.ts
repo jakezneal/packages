@@ -14,6 +14,8 @@ const frameworks = {
     react,
 } as const;
 
+const absolutePathPattern = /^(?:[a-zA-Z]:|[\\/])/;
+
 export default defineCommand({
     meta: {
         name: 'make:component',
@@ -100,6 +102,19 @@ export default defineCommand({
                 .split('/')
                 .slice(-1);
 
+            if (
+                absolutePathPattern.test(providedComponentPath) ||
+                absolutePathPattern.test(providedComponentName)
+            ) {
+                log.error(
+                    'Component paths should be relative to the project, like ui/AppAlert',
+                );
+
+                await componentNameValidation({});
+
+                return;
+            }
+
             const uppercaseCount = (
                 providedComponentName.match(new RegExp('[A-Z]', 'g')) || []
             )?.length;
@@ -121,7 +136,10 @@ export default defineCommand({
                     holaConfig.defaultPath && !args.overridePath
                         ? `${holaConfig.defaultPath}/`
                         : undefined,
-                    providedComponentPath.replace(providedComponentName, ''),
+                    providedComponentPath.slice(
+                        0,
+                        providedComponentPath.lastIndexOf('/') + 1,
+                    ),
                     componentName,
                 ].join('');
             }
@@ -129,15 +147,9 @@ export default defineCommand({
 
         if (!path) {
             intro('make:component');
-
-            await componentNameValidation({});
         }
 
-        await componentNameValidation({ prompt: false });
-
-        if (args.prefix && holaConfig.prefix) {
-            componentName = `${holaConfig.prefix}${componentName}`;
-        }
+        await componentNameValidation({ prompt: !path });
 
         log.info(
             `📚 Stories: ${holaConfig?.features?.storybook ? 'yes' : 'no'}`,
