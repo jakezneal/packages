@@ -1,7 +1,14 @@
+import { log } from '@clack/prompts';
 import config from '../../../config';
+import type { FrameworkOption } from '../../../types';
 import { ejectTemplates, generateTemplates } from '../templates';
 import type { FrameworkCoreModule } from '../types';
-import { generateTemplateData } from '../utils';
+import { generateTemplateData, readStorybookMajor } from '../utils';
+
+const storybook8Packages = {
+    vue: '@storybook/vue3',
+    react: '@storybook/react',
+} satisfies Record<FrameworkOption, string>;
 
 export const frameworkCoreModuleRun: FrameworkCoreModule['run'] = async ({
     componentName,
@@ -15,9 +22,21 @@ export const frameworkCoreModuleRun: FrameworkCoreModule['run'] = async ({
 }) => {
     const holaConfig = await config();
 
+    const storybookMajor = readStorybookMajor();
+
+    if (
+        storybookMajor === undefined &&
+        (holaConfig.features?.storybook || holaConfig.features?.tests)
+    ) {
+        log.warn(
+            `Couldn't read Storybook's major version from package.json, so Hola used the Storybook 8 imports from ${storybook8Packages[holaConfig.framework]}`,
+        );
+    }
+
     const templateData = generateTemplateData({
         componentName,
         componentPath: path,
+        storybookMajor,
     });
 
     const templates = generateTemplates({
