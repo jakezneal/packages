@@ -9,11 +9,11 @@ declare module '@vue/test-utils' {
             component: ComponentOptions,
             testId: string,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
-        ): VueWrapper<any, any>;
+        ): VueWrapper<any, any> | undefined;
         findAllComponentsByTestId(
             component: ComponentOptions,
             testId: string,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
-        ): VueWrapper<any, any>;
+        ): VueWrapper<any, any>[];
     }
 }

@@ -36,7 +36,7 @@ import {
     setWrapperPlugins,
 } from '@jakezneal/vue-test-utils';
 import test from '@jakezneal/vue-test-utils/directives/test';
-import addTestIdHelpers from '@jakezneal/vue-test-utils/wrapper-plugins/test-id-helpers';
+import { addTestIdHelpers } from '@jakezneal/vue-test-utils/wrapper-plugins/test-id-helpers';
 import { createBootstrap } from 'bootstrap-vue-next';
 import { BModal } from 'bootstrap-vue-next';
 
@@ -128,14 +128,14 @@ If you have multiple of the same component and can't easily target it with a `fi
 You can differentiate and access the individual components using the following:
 
 ```ts
-// Returns a single wrapper
+// Returns a single wrapper, or undefined if none match
 const componentOne = wrapper.findComponentByTestId(
     {
         name: 'my-component',
     },
     'componentOne',
 );
-// Returns a single wrapper
+// Returns a single wrapper, or undefined if none match
 const componentTwo = wrapper.findComponentByTestId(
     {
         name: 'my-component',
@@ -148,7 +148,7 @@ Doing the above allows you to easily assert that the element you want to access 
 
 ### `findAllComponentsByTestId`
 
-If you need to access multiple components, for example to access a repeated collection, you can use this helper to return a wrapper array.
+If you need to access multiple components, for example to access a repeated collection, you can use this helper to return a wrapper array, which is empty when nothing matches.
 
 ```html
 <MyComponent data-testid="componentOne" />
@@ -161,7 +161,7 @@ If you need to access multiple components, for example to access a repeated coll
 You can differentiate and access the collection of components using the following:
 
 ```ts
-// Returns a wrapper array
+// Returns a wrapper array, empty if none match
 const repeatedComponents = wrapper.findAllComponentsByTestId(
     {
         name: 'my-component',

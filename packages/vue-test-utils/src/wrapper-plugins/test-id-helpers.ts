@@ -18,10 +18,13 @@ export const addTestIdHelpers = (wrapper: VueWrapper) => {
             ?.find((w) => w.attributes('data-testid') === id);
     };
 
-    const findAllComponentsByTestId = (component: string, id: string) => {
+    const findAllComponentsByTestId = (
+        component: ComponentOptions,
+        id: string,
+    ) => {
         return wrapper
             .findAllComponents(component)
-            ?.filter((w) => w.attributes('datat-testid') === id);
+            ?.filter((w) => w.attributes('data-testid') === id);
     };
 
     return {
@@ -29,5 +32,11 @@ export const addTestIdHelpers = (wrapper: VueWrapper) => {
         findAllByTestId,
         findComponentByTestId,
         findAllComponentsByTestId,
-    };
+    } satisfies Pick<
+        VueWrapper,
+        | 'findByTestId'
+        | 'findAllByTestId'
+        | 'findComponentByTestId'
+        | 'findAllComponentsByTestId'
+    >;
 };
