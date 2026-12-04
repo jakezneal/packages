@@ -36,7 +36,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - Dependency build scripts are blocked unless listed in `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is allowed.
 - Node `>=18`. `.node-version` sets Node 26, which both workflows read.
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check` and Hola's `--help`.
-- `turbo.json` defines `build`, `typecheck`, `lint` and `dev`. `build` and `typecheck` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order. `dev` has no package scripts behind it.
+- `turbo.json` defines `build`, `typecheck` and `lint`. `build` and `typecheck` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
 - ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.

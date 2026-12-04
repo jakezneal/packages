@@ -3,7 +3,6 @@
     "private": true,
     "scripts": {
         "build": "turbo build",
-        "dev": "turbo dev",
         "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/make-package/tsconfig.json",
         "lint": "turbo run lint && eslint scripts --max-warnings 0",
         "check": "turbo run build --filter=@jakezneal/prettier-config && prettier --check . && pnpm run lint",
