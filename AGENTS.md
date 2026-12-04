@@ -55,7 +55,7 @@ This runs `packages/hola/src/index.ts` through jiti. Hola's templates are TypeSc
 pnpm run make:package <name>
 ```
 
-This copies `scripts/make-package/stubs` to `packages/<name>`, names it `@jakezneal/<name>` and fills in the README. Only run it when the task asks for a new package.
+This copies `scripts/make-package/stubs` to `packages/<name>`, names it `@jakezneal/<name>`, fills in the README and sets `repository.directory` when the stub has a `repository` field. Names must match `^[a-z0-9][a-z0-9-]*$`. It exits 1 without writing anything if the name is missing or invalid or `packages/<name>` exists, and removes the new folder if a later step fails. On success it prints a next-steps checklist: run `pnpm install`; add the package to AGENTS.md (Packages), the root `README.md` and `packages.code-workspace`; the owner publishes the first version by hand and then adds its trusted publisher. Only run it when the task asks for a new package. To experiment with the generator itself, use a scratch copy of the repository.
 
 ### Not available yet
 

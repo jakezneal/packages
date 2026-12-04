@@ -1,67 +1,114 @@
 import {
     cpSync,
-    existsSync,
+    mkdirSync,
     readFileSync,
-    rmdirSync,
+    rmSync,
     writeFileSync,
 } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const packageName = process.argv[2];
-
 const root = resolve(__dirname, '../../');
 
-if (!packageName) {
-    console.error('Please provide a package name');
+const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const USAGE = 'Usage: pnpm run make:package <name>';
 
-    process.exit();
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const packageDirectory = resolve(root, './packages', packageName);
+const writeManifest = (packageDirectory: string, name: string): void => {
+    const manifestPath = resolve(packageDirectory, './package.json');
+    const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf-8'));
 
-if (existsSync(packageDirectory)) {
-    console.error('Package already exists');
+    if (!isRecord(manifest)) {
+        throw new Error('The stub package.json must contain an object');
+    }
 
-    process.exit();
-}
+    manifest.name = `@jakezneal/${name}`;
 
-try {
-    cpSync(resolve(__dirname, './stubs'), packageDirectory, {
-        recursive: true,
-    });
-
-    const packageJson = JSON.parse(
-        readFileSync(resolve(packageDirectory, './package.json'), 'utf-8'),
-    );
-
-    packageJson.name = `@jakezneal/${packageName}`;
+    if (isRecord(manifest.repository)) {
+        manifest.repository.directory = `packages/${name}`;
+    }
 
     writeFileSync(
-        resolve(packageDirectory, 'package.json'),
-        JSON.stringify(packageJson, null, 2),
+        manifestPath,
+        `${JSON.stringify(manifest, null, 4)}\n`,
         'utf-8',
     );
+};
 
-    const readme = readFileSync(
-        resolve(packageDirectory, './README.md'),
-        'utf-8',
-    );
-
-    const readmeContents = readme.replaceAll('{{PACKAGE_NAME}}', packageName);
+const writeReadme = (packageDirectory: string, name: string): void => {
+    const readmePath = resolve(packageDirectory, './README.md');
+    const readme = readFileSync(readmePath, 'utf-8');
 
     writeFileSync(
-        resolve(packageDirectory, 'README.md'),
-        readmeContents,
+        readmePath,
+        readme.replaceAll('{{PACKAGE_NAME}}', name),
         'utf-8',
     );
+};
 
-    console.log(`✅ @jakezneal/${packageName} bootstrapped successfully`);
-} catch (e) {
-    rmdirSync(packageDirectory, {
-        recursive: true,
-    });
+const run = (name: string | undefined): number => {
+    if (name === undefined) {
+        console.error(USAGE);
 
-    throw e;
-}
+        return 1;
+    }
+
+    if (!NAME_PATTERN.test(name)) {
+        console.error(
+            `Invalid package name "${name}": use lowercase letters, digits and hyphens, starting with a letter or digit.`,
+        );
+        console.error(USAGE);
+
+        return 1;
+    }
+
+    const packageDirectory = resolve(root, './packages', name);
+
+    try {
+        mkdirSync(packageDirectory);
+    } catch (error) {
+        if (isRecord(error) && error.code === 'EEXIST') {
+            console.error(`packages/${name} already exists`);
+        } else {
+            console.error(error);
+        }
+
+        return 1;
+    }
+
+    try {
+        cpSync(resolve(__dirname, './stubs'), packageDirectory, {
+            recursive: true,
+        });
+
+        writeManifest(packageDirectory, name);
+        writeReadme(packageDirectory, name);
+    } catch (error) {
+        console.error(error);
+
+        try {
+            rmSync(packageDirectory, { recursive: true, force: true });
+        } catch (cleanupError) {
+            console.error(
+                `Could not remove packages/${name} after the failure:`,
+                cleanupError,
+            );
+        }
+
+        return 1;
+    }
+
+    console.log(`@jakezneal/${name} created in packages/${name}
+
+Next steps:
+- [ ] Run pnpm install
+- [ ] Add it to AGENTS.md (Packages), README.md and packages.code-workspace
+- [ ] Publish the first version by hand, then add a trusted publisher on npmjs.com (user jakezneal, repository packages, workflow release.yml)`);
+
+    return 0;
+};
+
+process.exitCode = run(process.argv[2]);
