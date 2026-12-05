@@ -6,6 +6,7 @@ import { intro, log, note, outro } from '@clack/prompts';
 import { confirm, promptScope, text } from '../../prompts';
 
 import { writeConfig } from '../../utils';
+import { ComponentPathError, parseComponentPath } from './component-path';
 import * as react from './frameworks/react';
 import * as vue from './frameworks/vue';
 
@@ -13,8 +14,6 @@ const frameworks = {
     vue,
     react,
 } as const;
-
-const absolutePathPattern = /^(?:[a-zA-Z]:|[\\/])/;
 
 const emptyPathMessage = 'Enter a component path, like ui/AppAlert';
 
@@ -118,22 +117,21 @@ export default defineCommand({
                 return;
             }
 
-            const [providedComponentName] = providedComponentPath
-                .split('/')
-                .slice(-1);
+            const parsedPath = parseComponentPath(providedComponentPath);
 
-            if (
-                absolutePathPattern.test(providedComponentPath) ||
-                absolutePathPattern.test(providedComponentName)
-            ) {
+            if ('error' in parsedPath) {
                 log.error(
-                    'Component paths should be relative to the project, like ui/AppAlert',
+                    parsedPath.error === ComponentPathError.Absolute
+                        ? 'Component paths should be relative to the project, like ui/AppAlert'
+                        : 'Component paths should stay inside the project, like ui/AppAlert',
                 );
 
                 await componentNameValidation({});
 
                 return;
             }
+
+            const { name: providedComponentName, folders } = parsedPath;
 
             const uppercaseCount = (
                 providedComponentName.match(new RegExp('[A-Z]', 'g')) || []
@@ -154,12 +152,9 @@ export default defineCommand({
                 componentName = `${componentPrefix}${providedComponentName}`;
                 componentPath = providedComponentPath = [
                     holaConfig.defaultPath && !args.overridePath
-                        ? `${holaConfig.defaultPath}/`
+                        ? `${holaConfig.defaultPath.replaceAll('\\', '/')}/`
                         : undefined,
-                    providedComponentPath.slice(
-                        0,
-                        providedComponentPath.lastIndexOf('/') + 1,
-                    ),
+                    ...folders.map((folder) => `${folder}/`),
                     componentName,
                 ].join('');
             }
