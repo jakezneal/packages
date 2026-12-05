@@ -1,5 +1,26 @@
 # @jakezneal/eslint-config
 
+## 0.3.0
+
+### Minor Changes
+
+- fd5dffe: Declared eslint ^9.30.1 as a peer dependency and narrowed the typescript peer to >=4.8.4 <6.1.0, the versions @typescript-eslint/parser supports
+- 05a8ef1: Shipped ESM-only, built with tsdown
+- fd5dffe: Declared Node 22.13.0 or later in engines. Breaking for projects on Node 18 or 20, which are end of life
+
+### Patch Changes
+
+- fd5dffe: Added a description, keywords, homepage and issue links, the changelog and the MIT licence file to the published package, and declared sideEffects
+- Updated dependencies [fd5dffe]
+- Updated dependencies [fd5dffe]
+- Updated dependencies [eb844e4]
+- Updated dependencies [05a8ef1]
+- Updated dependencies [fd5dffe]
+- Updated dependencies [fd5dffe]
+- Updated dependencies [cd9b420]
+    - @jakezneal/eslint-config-basic@0.2.0
+    - @jakezneal/eslint-config-vue@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes

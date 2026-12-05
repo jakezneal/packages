@@ -1,5 +1,26 @@
 # @jakezneal/hola
 
+## 1.11.0
+
+### Minor Changes
+
+- fd5dffe: Declared Node 22.13.0 or later in engines. Breaking for projects on Node 18 or 20, which are end of life
+
+### Patch Changes
+
+- 4e2202d: Made make:component treat backslashes as path separators and reject paths whose .. segments climb out of their folder
+- baac72d: Fixed Hola's --version and --help showing the project's name and version, and crashing when the project's package.json is missing or invalid
+- 26f2cf8: Fixed the folders make:component writes to, and made it reject absolute component paths
+- 13db920: Made Hola exit non-zero when it fails or can't ask a question, and report a missing config file
+- 40769ce: Showed the detected framework hint in one pair of brackets, and read a package.json that starts with a byte order mark
+- 4791b14: Made init and make:component carry on when package.json is missing or invalid
+- e7346bd: Fixed the Vue stories that make:component generates under Storybook 11, and a missing semicolon in React stories
+- 07e8f1e: Fixed unused variables in the components and spec files that make:component generates
+- fd5dffe: Gave the CommonJS entry its own type declarations and removed sideEffects: false, because importing Hola runs the CLI
+- fd5dffe: Added a description, keywords, homepage and issue links, the changelog and the MIT licence file to the published package, and declared sideEffects
+- cd9b420: Updated c12 to 3.3.4
+- b0c6709: Updated @clack/prompts to 1.9.0 and citty to 0.2.2. Select prompts show a keyboard hint, `hola -v` prints the version, and command errors no longer show an ERROR banner
+
 ## 1.10.2
 
 ### Patch Changes
