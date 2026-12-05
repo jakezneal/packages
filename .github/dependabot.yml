@@ -43,7 +43,3 @@ updates:
           - 'dependencies'
       cooldown:
           default-days: 7
-      ignore:
-          # changesets/action v2 requires Changesets v3; this repository uses @changesets/cli 2
-          - dependency-name: 'changesets/action'
-            update-types: ['version-update:semver-major']
