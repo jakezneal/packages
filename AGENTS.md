@@ -71,6 +71,8 @@ TURBO_FORCE=true pnpm run test                                      # ignore Tur
 
 `prettier-config` has no tests. The `test` task depends on `^build`, so a package's built dependencies exist before its tests run.
 
+Hola's tests build Hola from source into a temporary directory once per run (about 4 s). Watch mode doesn't rebuild it.
+
 ## Rules
 
 ### Essentials
@@ -101,6 +103,8 @@ TURBO_FORCE=true pnpm run test                                      # ignore Tur
 ### Hola templates
 
 Hola's templates in `packages/hola/src/commands/make-component/frameworks/{vue,react}/templates/` generate components, spec files and Storybook stories, and are product features of the CLI. Edit them only when the task is about Hola's output. The generated code follows the Essentials above, except for the comment policy.
+
+A change to Hola's output must come with updated golden copies. After an intended template change, run `pnpm -F @jakezneal/hola exec vitest run test/templates.test.ts --update`, then read the `test/__snapshots__/templates.test.ts.snap` diff and include it in the change.
 
 ### Changesets and releases
 

@@ -1,0 +1,409 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden copies > react Component.spec.tsx > Storybook 8 > react Component.spec.tsx storybookV9=false 1`] = `
+"import * as UserCard from './UserCard.stories';
+
+import { composeStories } from '@storybook/react';
+import { render } from '@testing-library/react';
+import { beforeEach, describe, expect, test } from 'vitest';
+
+const { Default } = composeStories(UserCard);
+
+describe('UserCard', () => {
+    let wrapper: ReturnType<typeof render>;
+
+    beforeEach(() => {
+        wrapper = render(<Default />);
+    });
+
+    test('renders the default story', () => {
+        expect(wrapper.container.textContent).toContain('UserCard');
+    });
+});
+"
+`;
+
+exports[`golden copies > react Component.spec.tsx > Storybook 9 > react Component.spec.tsx storybookV9=true 1`] = `
+"import * as UserCard from './UserCard.stories';
+
+import { composeStories } from '@storybook/react-vite';
+import { render } from '@testing-library/react';
+import { beforeEach, describe, expect, test } from 'vitest';
+
+const { Default } = composeStories(UserCard);
+
+describe('UserCard', () => {
+    let wrapper: ReturnType<typeof render>;
+
+    beforeEach(() => {
+        wrapper = render(<Default />);
+    });
+
+    test('renders the default story', () => {
+        expect(wrapper.container.textContent).toContain('UserCard');
+    });
+});
+"
+`;
+
+exports[`golden copies > react Component.stories.tsx > Storybook 8 > react Component.stories.tsx storybookV9=false 1`] = `
+"/**
+ * Stories for UserCard.
+ *
+ * @see https://storybook.js.org/docs/react/essentials/controls
+ */
+
+import type { Meta, StoryObj } from '@storybook/react';
+import { UserCard, type UserCardProps } from './UserCard';
+
+const meta = {
+    /**
+     * Set the component on the default export for props to be
+     * automatically converted to args/controls.
+     */
+    component: UserCard,
+    /**
+     * Provide custom control types for your props.
+     *
+     * @see https://storybook.js.org/docs/essentials/controls?renderer=react#annotation
+     */
+    argTypes: {},
+    /**
+     * Set any default props data on your component.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/args?renderer=react
+     */
+    args: {},
+    /**
+     * Set any default parameters on your stories.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/parameters?renderer=react
+     */
+    parameters: {
+        container: true,
+        layout: 'centered',
+    },
+    /**
+     * Return your rendered component.
+     *
+     * @see https://storybook.js.org/docs/api/csf?renderer=react
+     */
+    render: (args) => {
+        return <UserCard {...args} />;
+    },
+} satisfies Meta<UserCardProps>;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+    name: 'UserCard',
+};
+    
+export default meta;
+"
+`;
+
+exports[`golden copies > react Component.stories.tsx > Storybook 9 > react Component.stories.tsx storybookV9=true 1`] = `
+"/**
+ * Stories for UserCard.
+ *
+ * @see https://storybook.js.org/docs/react/essentials/controls
+ */
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { UserCard, type UserCardProps } from './UserCard';
+
+const meta = {
+    /**
+     * Set the component on the default export for props to be
+     * automatically converted to args/controls.
+     */
+    component: UserCard,
+    /**
+     * Provide custom control types for your props.
+     *
+     * @see https://storybook.js.org/docs/essentials/controls?renderer=react#annotation
+     */
+    argTypes: {},
+    /**
+     * Set any default props data on your component.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/args?renderer=react
+     */
+    args: {},
+    /**
+     * Set any default parameters on your stories.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/parameters?renderer=react
+     */
+    parameters: {
+        container: true,
+        layout: 'centered',
+    },
+    /**
+     * Return your rendered component.
+     *
+     * @see https://storybook.js.org/docs/api/csf?renderer=react
+     */
+    render: (args) => {
+        return <UserCard {...args} />;
+    },
+} satisfies Meta<UserCardProps>;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+    name: 'UserCard',
+};
+    
+export default meta;
+"
+`;
+
+exports[`golden copies > react Component.tsx > Storybook 8 > react Component.tsx storybookV9=false 1`] = `
+"import { Box, type BoxProps } from '@mui/material';
+
+export interface UserCardProps extends BoxProps {}
+
+export const UserCard = ({}: UserCardProps) => {
+    return (
+        <Box>
+            UserCard
+        </Box>
+    );
+};
+"
+`;
+
+exports[`golden copies > react Component.tsx > Storybook 9 > react Component.tsx storybookV9=true 1`] = `
+"import { Box, type BoxProps } from '@mui/material';
+
+export interface UserCardProps extends BoxProps {}
+
+export const UserCard = ({}: UserCardProps) => {
+    return (
+        <Box>
+            UserCard
+        </Box>
+    );
+};
+"
+`;
+
+exports[`golden copies > vue Component.spec.ts > Storybook 8 > vue Component.spec.ts storybookV9=false 1`] = `
+"import * as UserCard from './UserCard.stories';
+
+import { composeStories } from '@storybook/vue3';
+import { mount, type VueWrapper } from '@vue/test-utils';
+import { beforeEach, describe, expect, test } from 'vitest';
+
+const { Default } = composeStories(UserCard);
+
+describe('UserCard', () => {
+    let wrapper: VueWrapper;
+
+    beforeEach(() => {
+        wrapper = mount(Default);
+    });
+
+    test('renders the default story', () => {
+        expect(wrapper.text()).toContain('UserCard');
+    });
+});
+"
+`;
+
+exports[`golden copies > vue Component.spec.ts > Storybook 9 > vue Component.spec.ts storybookV9=true 1`] = `
+"import * as UserCard from './UserCard.stories';
+
+import { composeStories } from '@storybook/vue3-vite';
+import { mount, type VueWrapper } from '@vue/test-utils';
+import { beforeEach, describe, expect, test } from 'vitest';
+
+const { Default } = composeStories(UserCard);
+
+describe('UserCard', () => {
+    let wrapper: VueWrapper;
+
+    beforeEach(() => {
+        wrapper = mount(Default);
+    });
+
+    test('renders the default story', () => {
+        expect(wrapper.text()).toContain('UserCard');
+    });
+});
+"
+`;
+
+exports[`golden copies > vue Component.stories.ts > Storybook 8 > vue Component.stories.ts storybookV9=false 1`] = `
+"/**
+ * Stories for UserCard.
+ *
+ * @see https://storybook.js.org/docs/vue/essentials/controls
+ */
+
+import type { Meta, StoryObj } from '@storybook/vue3';
+import UserCard, { type UserCardProps } from './UserCard.vue';
+
+const meta = {
+    /**
+     * Set the component on the default export for props to be
+     * automatically converted to args/controls.
+     */
+    component: UserCard,
+    /**
+     * Provide custom control types for your props.
+     *
+     * @see https://storybook.js.org/docs/essentials/controls?renderer=vue#annotation
+     */
+    argTypes: {},
+    /**
+     * Set any default props data on your component.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/args?renderer=vue
+     */
+    args: {},
+    /**
+     * Set any default parameters on your stories.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/parameters?renderer=vue
+     */
+    parameters: {
+        container: true,
+        layout: 'centered',
+    },
+    /**
+     * Return your rendered component.
+     *
+     * @see https://storybook.js.org/docs/api/csf?renderer=vue
+     */
+    render: (args: UserCardProps) => ({
+        name: 'user-card-story',
+
+        components: { UserCard },
+
+        setup() {
+            return {
+                args,
+            };
+        },
+
+        template: \`
+            <UserCard
+                v-bind="args"
+            />
+        \`,
+    }),
+} satisfies Meta<UserCardProps>;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+    name: 'UserCard',
+};
+    
+export default meta;
+"
+`;
+
+exports[`golden copies > vue Component.stories.ts > Storybook 9 > vue Component.stories.ts storybookV9=true 1`] = `
+"/**
+ * Stories for UserCard.
+ *
+ * @see https://storybook.js.org/docs/vue/essentials/controls
+ */
+
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import UserCard, { type UserCardProps } from './UserCard.vue';
+
+const meta = {
+    /**
+     * Set the component on the default export for props to be
+     * automatically converted to args/controls.
+     */
+    component: UserCard,
+    /**
+     * Provide custom control types for your props.
+     *
+     * @see https://storybook.js.org/docs/essentials/controls?renderer=vue#annotation
+     */
+    argTypes: {},
+    /**
+     * Set any default props data on your component.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/args?renderer=vue
+     */
+    args: {},
+    /**
+     * Set any default parameters on your stories.
+     *
+     * @see https://storybook.js.org/docs/writing-stories/parameters?renderer=vue
+     */
+    parameters: {
+        container: true,
+        layout: 'centered',
+    },
+    /**
+     * Return your rendered component.
+     *
+     * @see https://storybook.js.org/docs/api/csf?renderer=vue
+     */
+    render: (args: UserCardProps) => ({
+        name: 'user-card-story',
+
+        components: { UserCard },
+
+        setup() {
+            return {
+                args,
+            };
+        },
+
+        template: \`
+            <UserCard
+                v-bind="args"
+            />
+        \`,
+    }),
+} satisfies Meta<UserCardProps>;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+    name: 'UserCard',
+};
+    
+export default meta;
+"
+`;
+
+exports[`golden copies > vue Component.vue > Storybook 8 > vue Component.vue storybookV9=false 1`] = `
+"<template>
+    <div class="user-card">
+        UserCard
+    </div>
+</template>
+
+<script setup lang="ts">
+    export interface UserCardProps {}
+
+    defineProps<UserCardProps>();
+</script>
+"
+`;
+
+exports[`golden copies > vue Component.vue > Storybook 9 > vue Component.vue storybookV9=true 1`] = `
+"<template>
+    <div class="user-card">
+        UserCard
+    </div>
+</template>
+
+<script setup lang="ts">
+    export interface UserCardProps {}
+
+    defineProps<UserCardProps>();
+</script>
+"
+`;
