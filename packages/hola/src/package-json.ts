@@ -46,7 +46,9 @@ export const readPackageJson = (
     let parsed: unknown;
 
     try {
-        parsed = JSON.parse(contents);
+        parsed = JSON.parse(
+            contents.startsWith('\uFEFF') ? contents.slice(1) : contents,
+        );
     } catch {
         return { problem: PackageJsonProblem.invalid };
     }

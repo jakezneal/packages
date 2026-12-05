@@ -55,12 +55,12 @@ export const writeConfig = async ({
             {
                 label: 'React',
                 value: 'react',
-                hint: reactDetected ? '(detected)' : undefined,
+                hint: reactDetected ? 'detected' : undefined,
             },
             {
                 label: 'Vue',
                 value: 'vue',
-                hint: vueDetected ? '(detected)' : undefined,
+                hint: vueDetected ? 'detected' : undefined,
             },
         ];
 
