@@ -148,9 +148,11 @@ const componentTwo = wrapper.findComponentByTestId(
 
 Doing the above allows you to easily assert that the element you want to access is the correct component as well as ensuring it's the correct individual component you need to access.
 
+A component matches when the parent passed it `data-testid="<id>"`, or when its own root element has that `data-testid`. Components with `inheritAttrs: false` or several root nodes are found too, because the check reads what the parent passed. A component with several root nodes has no single root element, so it is never matched by the `data-testid` of the element around it. `findByTestId` and `findAllByTestId` query the rendered DOM, so for such components they find the element where the component puts the attribute.
+
 ### `findAllComponentsByTestId`
 
-If you need to access multiple components, for example to access a repeated collection, you can use this helper to return a wrapper array, which is empty when nothing matches.
+If you need to access multiple components, for example to access a repeated collection, you can use this helper to return a wrapper array, which is empty when nothing matches. It matches on the same things as `findComponentByTestId`.
 
 ```html
 <MyComponent data-testid="componentOne" />

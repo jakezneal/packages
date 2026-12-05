@@ -27,10 +27,22 @@ export const addTestIdHelpers = (
         return wrapper.findAll<T>(selector(id));
     };
 
+    const hasTestId = (component: VueWrapper, id: string): boolean => {
+        // The attribute only reaches the root element when the component inherits attrs onto a single root.
+        const instance = component.getCurrentComponent();
+        const passed: unknown = instance.vnode.props?.['data-testid'];
+        const root: unknown = instance.subTree.el;
+
+        return (
+            passed === id ||
+            (root instanceof Element && root.getAttribute('data-testid') === id)
+        );
+    };
+
     const findComponentByTestId = (component: ComponentOptions, id: string) => {
         return wrapper
             .findAllComponents(component)
-            ?.find((w) => w.attributes('data-testid') === id);
+            ?.find((w) => hasTestId(w, id));
     };
 
     const findAllComponentsByTestId = (
@@ -39,7 +51,7 @@ export const addTestIdHelpers = (
     ) => {
         return wrapper
             .findAllComponents(component)
-            ?.filter((w) => w.attributes('data-testid') === id);
+            ?.filter((w) => hasTestId(w, id));
     };
 
     return {

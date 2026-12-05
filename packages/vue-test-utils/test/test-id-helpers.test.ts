@@ -22,6 +22,52 @@ const List = defineComponent({
 
 const mountList = () => addTestIdHelpers(mount(List));
 
+const TextInput = {
+    inheritAttrs: false,
+    setup:
+        (_props, { slots, attrs }) =>
+        () =>
+            h('label', [slots.default?.(), h('input', attrs)]),
+} satisfies ComponentOptions;
+
+const Pair = {
+    setup:
+        (_props, { slots, attrs }) =>
+        () => [h('dt', slots.default?.()), h('dd', attrs)],
+} satisfies ComponentOptions;
+
+const Wrapped = {
+    setup: () => () =>
+        h('dl', { 'data-testid': 'details' }, [
+            h(Pair, { 'data-testid': 'pair' }, () => 'first'),
+            h(Pair, { 'data-testid': 'other' }, () => 'other'),
+        ]),
+} satisfies ComponentOptions;
+
+const Outer = {
+    setup: () => () => h(Item, { 'data-testid': 'inner' }, () => 'inner'),
+} satisfies ComponentOptions;
+
+const SelfId = {
+    setup: () => () => h('p', { 'data-testid': 'self' }, 'self'),
+} satisfies ComponentOptions;
+
+const Form = defineComponent({
+    render() {
+        return h('div', [
+            h(TextInput, { 'data-testid': 'field' }, () => 'first'),
+            h(TextInput, { 'data-testid': 'other' }, () => 'other'),
+            h(TextInput, { 'data-testid': 'field' }, () => 'second'),
+            h(Pair, { 'data-testid': 'pair' }, () => 'first'),
+            h(Pair, { 'data-testid': 'other' }, () => 'other'),
+            h(Pair, { 'data-testid': 'pair' }, () => 'second'),
+            h(SelfId),
+        ]);
+    },
+});
+
+const mountForm = () => addTestIdHelpers(mount(Form));
+
 describe('addTestIdHelpers', () => {
     test('findByTestId finds an element by its data-testid', () => {
         expect(mountList().findByTestId('other').text()).toBe('other');
@@ -59,5 +105,80 @@ describe('addTestIdHelpers', () => {
         expect(mountList().findAllComponentsByTestId(Item, 'missing')).toEqual(
             [],
         );
+    });
+
+    describe.each([
+        { name: 'inheritAttrs: false', component: TextInput, id: 'field' },
+        { name: 'several root nodes', component: Pair, id: 'pair' },
+    ])('a component with $name', ({ component, id }) => {
+        test('findComponentByTestId returns the first matching component', () => {
+            expect(
+                mountForm().findComponentByTestId(component, id)?.text(),
+            ).toBe('first');
+        });
+
+        test('findComponentByTestId returns undefined when nothing matches', () => {
+            expect(
+                mountForm().findComponentByTestId(component, 'missing'),
+            ).toBeUndefined();
+        });
+
+        test('findAllComponentsByTestId returns every matching component, in document order', () => {
+            expect(
+                mountForm()
+                    .findAllComponentsByTestId(component, id)
+                    .map((w) => w.text()),
+            ).toEqual(['first', 'second']);
+        });
+
+        test('findAllComponentsByTestId returns an empty array when nothing matches', () => {
+            expect(
+                mountForm().findAllComponentsByTestId(component, 'missing'),
+            ).toEqual([]);
+        });
+    });
+
+    describe('a component that sets data-testid on its own root element', () => {
+        test('findComponentByTestId finds it', () => {
+            expect(
+                mountForm().findComponentByTestId(SelfId, 'self')?.text(),
+            ).toBe('self');
+        });
+
+        test('findAllComponentsByTestId finds it alone', () => {
+            expect(
+                mountForm().findAllComponentsByTestId(SelfId, 'self'),
+            ).toHaveLength(1);
+        });
+    });
+
+    describe('a component with several root nodes inside an element that has a data-testid', () => {
+        test('findComponentByTestId does not match the id of the element around it', () => {
+            expect(
+                addTestIdHelpers(mount(Wrapped)).findComponentByTestId(
+                    Pair,
+                    'details',
+                ),
+            ).toBeUndefined();
+        });
+
+        test('findAllComponentsByTestId does not match the id of the element around it', () => {
+            expect(
+                addTestIdHelpers(mount(Wrapped)).findAllComponentsByTestId(
+                    Pair,
+                    'details',
+                ),
+            ).toEqual([]);
+        });
+    });
+
+    test('a component whose root is another component matches the id on that root element', () => {
+        expect(
+            addTestIdHelpers(
+                mount(defineComponent({ render: () => h('ul', [h(Outer)]) })),
+            )
+                .findComponentByTestId(Outer, 'inner')
+                ?.text(),
+        ).toBe('inner');
     });
 });
