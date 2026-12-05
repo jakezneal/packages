@@ -1,7 +1,13 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { log } from '@clack/prompts';
+import { writeFileSync } from 'fs';
 import { resolve } from 'pathe';
 import type { FrameworkSelectOption } from './commands/init/types';
 import configObject from './config';
+import {
+    isRecord,
+    packageJsonProblemReasons,
+    readPackageJson,
+} from './package-json';
 import { confirm, promptScope, select, text } from './prompts';
 import type { FrameworkOption, HolaConfig } from './types';
 
@@ -12,20 +18,31 @@ export const writeConfig = async ({
 }): Promise<boolean> => {
     const rootDir = process.cwd();
     const configPath = resolve(rootDir, './.hola.config.js');
-    const packageJson = JSON.parse(
-        readFileSync(resolve(rootDir, './package.json'), 'utf-8'),
-    );
+    const packageJson = readPackageJson(rootDir);
 
-    const dependencies = {
-        ...(packageJson.dependencies ?? {}),
-        ...(packageJson.devDependencies ?? {}),
-    };
+    const dependencies: Record<string, unknown> =
+        'manifest' in packageJson
+            ? {
+                  ...(isRecord(packageJson.manifest.dependencies)
+                      ? packageJson.manifest.dependencies
+                      : {}),
+                  ...(isRecord(packageJson.manifest.devDependencies)
+                      ? packageJson.manifest.devDependencies
+                      : {}),
+              }
+            : {};
 
     const withoutTerminal = initialise
         ? "Can't ask the setup questions without a terminal. Run hola init in a terminal"
         : "Can't ask for the framework without a terminal. Set framework in the Hola config, or run hola init in a terminal";
 
     const run = async () => {
+        if ('problem' in packageJson) {
+            log.warn(
+                `Couldn't read package.json (${packageJsonProblemReasons[packageJson.problem]}), so Hola can't detect the framework${initialise ? ', Storybook or tests' : ''}`,
+            );
+        }
+
         const reactDetected = Object.keys(dependencies).some((name) =>
             name.includes('react'),
         );

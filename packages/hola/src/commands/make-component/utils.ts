@@ -1,10 +1,7 @@
-import { readFileSync } from 'fs';
 import { relative, resolve } from 'pathe';
 import { camelCase, kebabCase, pascalCase } from 'scule';
+import { isRecord } from '../../package-json';
 import type { TemplateData } from './types';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null;
 
 export const parseStorybookMajor = (range: string): number | undefined => {
     const match = range
@@ -15,16 +12,8 @@ export const parseStorybookMajor = (range: string): number | undefined => {
 };
 
 export const readStorybookMajor = (
-    rootDir: string = process.cwd(),
+    packageJson: Record<string, unknown>,
 ): number | undefined => {
-    const packageJson: unknown = JSON.parse(
-        readFileSync(resolve(rootDir, './package.json'), 'utf-8'),
-    );
-
-    if (!isRecord(packageJson)) {
-        return undefined;
-    }
-
     for (const field of ['devDependencies', 'dependencies']) {
         const dependencies = packageJson[field];
 

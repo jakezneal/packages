@@ -1,5 +1,9 @@
 import { log } from '@clack/prompts';
 import config from '../../../config';
+import {
+    packageJsonProblemReasons,
+    readPackageJson,
+} from '../../../package-json';
 import type { FrameworkOption } from '../../../types';
 import { ejectTemplates, generateTemplates } from '../templates';
 import type { FrameworkCoreModule } from '../types';
@@ -22,14 +26,19 @@ export const frameworkCoreModuleRun: FrameworkCoreModule['run'] = async ({
 }) => {
     const holaConfig = await config();
 
-    const storybookMajor = readStorybookMajor();
+    const packageJson = readPackageJson();
+
+    const storybookMajor =
+        'manifest' in packageJson
+            ? readStorybookMajor(packageJson.manifest)
+            : undefined;
 
     if (
         storybookMajor === undefined &&
         (holaConfig.features?.storybook || holaConfig.features?.tests)
     ) {
         log.warn(
-            `Couldn't read Storybook's major version from package.json, so Hola used the Storybook 8 imports from ${storybook8Packages[holaConfig.framework]}`,
+            `Couldn't read Storybook's major version from package.json${'problem' in packageJson ? ` (${packageJsonProblemReasons[packageJson.problem]})` : ''}, so Hola used the Storybook 8 imports from ${storybook8Packages[holaConfig.framework]}`,
         );
     }
 
