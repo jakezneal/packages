@@ -9,6 +9,12 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url), {
     windows: process.platform === 'win32',
 });
 
+interface TemplateWriters {
+    component: () => Promise<void>;
+    stories: () => Promise<void>;
+    tests: () => Promise<void>;
+}
+
 const ejectPath = async () =>
     resolve(
         process.cwd(),
@@ -29,7 +35,9 @@ const defaultTemplatePath = async (path: string = '') =>
 const ejectedTemplatePath = async (path: string = '') =>
     resolve(await ejectPath(), path);
 
-export const getTemplatePath = async (path: string) => {
+export const getTemplatePath = async (
+    path: string,
+): Promise<string | false> => {
     const ejectedPath = await ejectedTemplatePath(`${path}.mjs`);
 
     if (existsSync(ejectedPath)) {
@@ -51,7 +59,7 @@ export const generateTemplate = async ({
     stubFile: string;
     templateData: TemplateData;
     template: (value: TemplateData) => string;
-}) => {
+}): Promise<void> => {
     const customTemplate = await getTemplatePath(stubFile);
 
     let compiled: string = template(templateData);
@@ -71,7 +79,7 @@ export const generateTemplate = async ({
     writeFileSync(filePath, compiled, 'utf-8');
 };
 
-export const ejectStub = async (path: string) => {
+export const ejectStub = async (path: string): Promise<void> => {
     if (!existsSync(await ejectedTemplatePath())) {
         mkdirSync(await ejectedTemplatePath(), {
             recursive: true,
@@ -116,7 +124,7 @@ export const generateTemplates = ({
     componentTemplate: (value: TemplateData) => string;
     testsTemplate: (value: TemplateData) => string;
     storiesTemplate: (value: TemplateData) => string;
-}) => {
+}): TemplateWriters => {
     return {
         component: () =>
             generateTemplate({
@@ -149,7 +157,7 @@ export const ejectTemplates = async ({
     componentFileName = 'Component.vue',
     storiesFileName = 'Component.stories.ts',
     testsFileName = 'Component.spec.ts',
-}: FileNames = {}) => {
+}: FileNames = {}): Promise<TemplateWriters & { templatesPath: string }> => {
     return {
         component: () => ejectStub(componentFileName),
         stories: () => ejectStub(storiesFileName),

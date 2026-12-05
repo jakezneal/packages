@@ -33,6 +33,12 @@ const config = [
         },
     },
     {
+        files: ['**/*.{ts,mts,cts}'],
+        rules: {
+            '@typescript-eslint/explicit-module-boundary-types': 'error',
+        },
+    },
+    {
         files: ['packages/hola/src/**', 'scripts/**'],
         rules: {
             'no-console': 'off',
