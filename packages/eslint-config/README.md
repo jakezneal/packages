@@ -13,7 +13,7 @@ pnpm add -D @jakezneal/eslint-config eslint@^9 "typescript@<6.1"
 - npm 7 and later installs the peer for you. With `--legacy-peer-deps`, or a package manager that doesn't install peers, install `typescript` yourself.
 - Keep the version ranges in the command above. ESLint 10 and TypeScript 7 aren't supported yet: the typescript-eslint parser refuses to load with a TypeScript version it doesn't support, and installing without the ranges can pick those versions. ESLint 9 may print a deprecation notice when you install it. That is expected.
 
-The package is ESM-only for now. Use `import` in an ESM config file such as `eslint.config.mjs`. `require('@jakezneal/eslint-config')` fails because its CommonJS entry point is missing from the published files.
+The package is ESM-only by design. Use `import` in an ESM config file such as `eslint.config.mjs`.
 
 ## Usage
 

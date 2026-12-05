@@ -3,7 +3,7 @@
 This is a monorepo of packages that contains my most commonly used config/functionality, powered by:
 
 - 🏎 [Turborepo](https://turbo.build/repo) — High-performance build system for Monorepos
-- 🛠 [Tsup](https://github.com/egoist/tsup) — TypeScript bundler powered by esbuild
+- 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown
 
 ## What's inside?
 

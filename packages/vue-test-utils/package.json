@@ -2,6 +2,7 @@
     "name": "@jakezneal/vue-test-utils",
     "version": "0.3.2",
     "license": "MIT",
+    "type": "module",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/jakezneal/packages.git",
@@ -9,28 +10,26 @@
     },
     "exports": {
         ".": {
-            "import": "./dist/index.mjs",
-            "require": "./dist/index.cjs"
+            "types": "./dist/index.d.mts",
+            "default": "./dist/index.mjs"
         },
         "./directives/*": {
-            "types": "././dist/directives/*.d.ts",
-            "import": "./dist/directives/*.mjs",
-            "require": "./dist/directives/*.cjs"
+            "types": "./dist/directives/*.d.mts",
+            "default": "./dist/directives/*.mjs"
         },
         "./wrapper-plugins/*": {
-            "types": "././dist/wrapper-plugins/*.d.ts",
-            "import": "./dist/wrapper-plugins/*.mjs",
-            "require": "./dist/wrapper-plugins/*.cjs"
+            "types": "./dist/wrapper-plugins/*.d.mts",
+            "default": "./dist/wrapper-plugins/*.mjs"
         }
     },
-    "main": "./dist/index.cjs",
+    "main": "./dist/index.mjs",
     "module": "./dist/index.mjs",
-    "types": "./dist/index.d.ts",
+    "types": "./dist/index.d.mts",
     "files": [
         "./dist"
     ],
     "scripts": {
-        "build": "tsup src/index.ts src/directives src/wrapper-plugins --format esm,cjs --clean --dts",
+        "build": "tsdown src/index.ts \"src/directives/*.ts\" \"src/wrapper-plugins/*.ts\" --dts",
         "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
         "format": "prettier --write \"**/*.{ts,md,json}\"",
         "typecheck": "tsc --noEmit",
@@ -42,7 +41,7 @@
     },
     "devDependencies": {
         "@types/node": "^24.0.13",
-        "tsup": "^8.5.0",
+        "tsdown": "~0.23.8",
         "typescript": "^5.8.3"
     },
     "dependencies": {

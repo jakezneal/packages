@@ -9,11 +9,11 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
 - `@jakezneal/hola` (`packages/hola`, built with unbuild through `build.config.ts`): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
-- `@jakezneal/eslint-config` (`packages/eslint-config`, tsup): combines the basic and Vue ESLint configs.
-- `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsup): base flat ESLint rules.
-- `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsup): Vue and accessibility ESLint rules.
-- `@jakezneal/prettier-config` (`packages/prettier-config`, tsup): shared Prettier options.
-- `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsup): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
+- `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): combines the basic and Vue ESLint configs.
+- `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint rules.
+- `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules.
+- `@jakezneal/prettier-config` (`packages/prettier-config`, tsdown): shared Prettier options.
+- `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsdown): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
 
 ### Layout
 
@@ -76,7 +76,7 @@ This repository has no test runner, so there is no test check. See Definition of
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
     - any package's `tsconfig.json`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
-    - `packages/hola/build.config.ts` and the tsup flags in the `build` scripts
+    - `packages/hola/build.config.ts` and the tsdown flags in the `build` scripts
     - `.changeset/config.json`
     - `.github/workflows/*` and `.github/dependabot.yml`
 - Build anything the task didn't describe.
