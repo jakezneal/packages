@@ -57,8 +57,8 @@
     "devDependencies": {
         "@types/lodash.merge": "^4.6.9",
         "@types/node": "catalog:",
-        "@vue/test-utils": "~2.4.11",
-        "jsdom": "^29.1.1",
+        "@vue/test-utils": "^2.4.6",
+        "jsdom": "^31.0.1",
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",

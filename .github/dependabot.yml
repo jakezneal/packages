@@ -24,9 +24,15 @@ updates:
                   - 'citty'
                   - 'tsdown'
       ignore:
-          # @vue/test-utils 2.5+ pulls in nopt 10, which needs Node ^22.22.2 (above the >=22.18.0 floor)
-          - dependency-name: '@vue/test-utils'
-            versions: ['>=2.5.0']
+          # TypeScript 7 has no compiler API at its package root, and typescript-eslint supports <6.1.0
+          - dependency-name: 'typescript'
+            versions: ['>=7.0.0']
+          # @types/node follows the Node 22 floor in engines; raise both together
+          - dependency-name: '@types/node'
+            versions: ['>=23.0.0']
+          # ESLint 10 waits for T-20
+          - dependency-name: 'eslint'
+            update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions
       directory: '/'

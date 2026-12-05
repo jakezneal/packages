@@ -26,7 +26,7 @@ Every package needs Node.js 22.13.0 or later.
 
 You'll need:
 
-- [Node.js](https://nodejs.org) 22.18.0 or later. CI uses the version in `.node-version`.
+- [Node.js](https://nodejs.org) 22.22.2 or later. CI uses the version in `.node-version`.
 - [pnpm](https://pnpm.io/installation) 12.25.1, installed globally. pnpm doesn't switch versions for this repository, and with any other version `pnpm install` and `pnpm -F` fail with `ERR_PNPM_UNSUPPORTED_ENGINE`.
 
 Then install the dependencies:
