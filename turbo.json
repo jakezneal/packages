@@ -12,6 +12,9 @@
         },
         "lint": {
             "dependsOn": ["@jakezneal/eslint-config-basic#build"]
+        },
+        "test": {
+            "dependsOn": ["^build"]
         }
     }
 }

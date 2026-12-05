@@ -54,6 +54,9 @@ jobs:
             - name: Format and lint
               run: pnpm run check
 
+            - name: Test
+              run: pnpm run test
+
             - name: Run Hola from source
               run: |
                   usage=$(pnpm -F @jakezneal/hola run play -- --help)

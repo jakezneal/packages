@@ -24,6 +24,7 @@ packages/
     src/commands/make-component/frameworks/{vue,react}/templates/
     playground/              separate project (not a workspace package) for trying generated components
   eslint-config*/  prettier-config/  vue-test-utils/
+  <name>/test/               Vitest tests, outside `src/` so they are never built or published
 tsconfig.base.json           shared compiler options, extended by every tsconfig
 scripts/make-package/        generator behind `pnpm run make:package`
 .changeset/                  Changesets config and pending changesets
@@ -35,8 +36,9 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
 - Dependency build scripts are blocked unless listed in `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is allowed.
 - Node `>=22.18.0` to develop, because tsdown needs it. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
-- CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check` and Hola's `--help`.
-- `turbo.json` defines `build`, `typecheck` and `lint`. `build` and `typecheck` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
+- CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
+- `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
+- Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`, so Vitest never picks up the specs in Hola's `playground/`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown and unbuild never build or publish them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
 - ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
@@ -57,9 +59,16 @@ pnpm run make:package <name>
 
 This copies `scripts/make-package/stubs` to `packages/<name>`, names it `@jakezneal/<name>`, fills in the README, points the tsconfig's `extends` at the root `tsconfig.base.json` and sets `repository.directory` when the stub has a `repository` field. Names must match `^[a-z0-9][a-z0-9-]*$`. It exits 1 without writing anything if the name is missing or invalid or `packages/<name>` exists, and removes the new folder if a later step fails. On success it prints a next-steps checklist: run `pnpm install`; add the package to AGENTS.md (Packages), the root `README.md` and `packages.code-workspace`; the owner publishes the first version by hand and then adds its trusted publisher. Only run it when the task asks for a new package. To experiment with the generator itself, use a scratch copy of the repository.
 
-### Not available yet
+### Running tests
 
-This repository has no test runner, so there is no test check. See Definition of Done.
+```sh
+pnpm run test                                                       # every package with tests, through Turbo
+pnpm -F @jakezneal/<name> run test                                  # one package
+pnpm -F @jakezneal/<name> exec vitest run test/<file>.test.ts       # one file
+TURBO_FORCE=true pnpm run test                                      # ignore Turbo's cache
+```
+
+`prettier-config` has no tests. The `test` task depends on `^build`, so a package's built dependencies exist before its tests run.
 
 ## Rules
 
@@ -75,7 +84,7 @@ This repository has no test runner, so there is no test check. See Definition of
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
-    - any package's `tsconfig.json`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
+    - any package's `tsconfig.json` or `vitest.config.ts`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
     - `packages/hola/build.config.ts` and the tsdown flags in the `build` scripts
     - `.changeset/config.json`
     - `.github/workflows/*` and `.github/dependabot.yml`
@@ -116,6 +125,7 @@ Propose the bump type and leave the owner to confirm it. No changeset is needed 
 
 - a package README change only
 - root tooling and CI
+- tests and test-only config (`packages/*/test/`, `vitest.config.ts`)
 - `scripts/make-package`
 - `AGENTS.md` and other root docs
 - `packages/hola/playground/`
@@ -137,14 +147,14 @@ Dependabot commits keep their default messages.
 
 Run these checks in this session and read their output before reporting a task done. Never assume a check passes.
 
-1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), `pnpm run build`, `pnpm run typecheck` and `pnpm run check`. Note the results.
+1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), `pnpm run build`, `pnpm run typecheck`, `pnpm run check` and `pnpm run test`. Note the results.
 2. `pnpm run build` exits 0.
 3. `pnpm run typecheck` has no new errors against the baseline (none, if the baseline was clean).
 4. `pnpm run check` exits 0. It runs a read-only Prettier check across the repo, then lint with zero warnings allowed.
     - Fix formatting with `pnpm exec prettier --write --ignore-unknown <files>`. Never use `pnpm run format`, which rewrites unrelated files.
 5. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage. This needs the pinned pnpm version.
 6. No `any`, secrets or unnecessary comments introduced. A changeset is added when one is needed. Nothing is versioned or published.
-7. Tests: there is no test runner, so report tests as "not available", never as passed.
+7. `pnpm run test` exits 0 with no new failures against the baseline. Report its result from this session; never report tests as passed without running them.
 
 Pre-existing issues in files you didn't touch are out of scope: don't fix them unless asked, and don't let them block you.
 

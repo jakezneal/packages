@@ -42,8 +42,9 @@ pnpm install --frozen-lockfile
 | `pnpm run build`     | Builds every package with Turborepo, in dependency order                         |
 | `pnpm run typecheck` | Type-checks every package and the package generator                              |
 | `pnpm run check`     | Checks formatting with Prettier, then lints with ESLint and fails on any warning |
+| `pnpm run test`      | Runs every package's Vitest tests with Turborepo                                 |
 
-[CI](.github/workflows/ci.yml) runs the same install, build, type check and check on pull requests and pushes to `main`, and before every release. It also checks that `pnpm-lock.yaml` is a single YAML document, and that Hola runs from source.
+[CI](.github/workflows/ci.yml) runs the same install, build, type check, check and tests on pull requests and pushes to `main`, and before every release. It also checks that `pnpm-lock.yaml` is a single YAML document, and that Hola runs from source.
 
 ### Running Hola from source
 

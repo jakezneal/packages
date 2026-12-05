@@ -48,6 +48,7 @@
         "format": "prettier --write \"**/*.{ts,md,json}\"",
         "typecheck": "tsc --noEmit",
         "lint": "eslint . --max-warnings 0",
+        "test": "vitest run",
         "prepack": "pnpm build"
     },
     "publishConfig": {
@@ -57,8 +58,10 @@
         "@types/lodash.merge": "^4.6.9",
         "@types/node": "^24.0.13",
         "@vue/test-utils": "^2.4.6",
+        "jsdom": "^29.1.1",
         "tsdown": "~0.23.8",
         "typescript": "^5.8.3",
+        "vitest": "^5.1.2",
         "vue": "^3.5.17"
     },
     "peerDependencies": {

@@ -52,6 +52,7 @@
         "format": "prettier --write \"**/*.{ts,md,json}\"",
         "typecheck": "tsc --noEmit",
         "lint": "eslint . --max-warnings 0",
+        "test": "vitest run",
         "prepack": "pnpm build",
         "play": "jiti ./src/index.ts",
         "generate:readme": "jiti ./src/commands/generate-readme/index.ts",
@@ -71,6 +72,7 @@
         "@types/node": "^24.0.13",
         "jiti": "^2.4.2",
         "typescript": "^5.8.3",
-        "unbuild": "^3.5.0"
+        "unbuild": "^3.5.0",
+        "vitest": "^5.1.2"
     }
 }
