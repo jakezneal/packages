@@ -1,6 +1,6 @@
 {
     "name": "@jakezneal/eslint-config",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Flat ESLint config that combines the basic and Vue configs",
     "keywords": [
         "eslint",
