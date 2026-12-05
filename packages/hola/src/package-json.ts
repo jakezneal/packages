@@ -20,8 +20,7 @@ export const packageJsonProblemReasons = {
 } satisfies Record<PackageJsonProblemType, string>;
 
 export type PackageJsonResult =
-    | { manifest: Record<string, unknown> }
-    | { problem: PackageJsonProblemType };
+    { manifest: Record<string, unknown> } | { problem: PackageJsonProblemType };
 
 export const readPackageJson = (
     rootDir: string = process.cwd(),

@@ -48,12 +48,12 @@
         "access": "public"
     },
     "devDependencies": {
-        "@types/node": "^24.0.13",
-        "eslint": "^9.30.1",
-        "prettier": "^3.6.2",
-        "tsdown": "~0.23.8",
-        "typescript": "^5.8.3",
-        "vitest": "^5.1.2"
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "prettier": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
     },
     "peerDependencies": {
         "eslint": "^9.30.1",

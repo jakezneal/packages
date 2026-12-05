@@ -40,7 +40,7 @@
         "access": "public"
     },
     "devDependencies": {
-        "tsdown": "~0.23.8",
-        "typescript": "^5.5.4"
+        "tsdown": "catalog:",
+        "typescript": "catalog:"
     }
 }

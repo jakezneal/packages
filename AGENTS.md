@@ -35,6 +35,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 
 - pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
 - Dependency build scripts are blocked unless listed in `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is allowed.
+- Shared devDependencies (`@types/node`, `eslint`, `jiti`, `prettier`, `tsdown`, `typescript` and `vitest`) take their range from the `catalog` in `pnpm-workspace.yaml`. The packages and the `make:package` stub list them as `catalog:`, and `pnpm pack` writes the real range into the tarball. Peer ranges stay literal.
 - Node `>=22.18.0` to develop, because tsdown needs it. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
 - `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
@@ -80,7 +81,7 @@ TURBO_FORCE=true pnpm run test                                      # ignore Tur
 
 ### Stop and ask before you
 
-- Add, remove or upgrade a dependency in any `package.json` (root, `packages/*`, `packages/hola/playground/` or `scripts/make-package/stubs/`), or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
+- Add, remove or upgrade a dependency in any `package.json` (root, `packages/*`, `packages/hola/playground/` or `scripts/make-package/stubs/`) or a `catalog` entry in `pnpm-workspace.yaml`, or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`

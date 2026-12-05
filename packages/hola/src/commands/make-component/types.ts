@@ -27,8 +27,7 @@ export interface FrameworkCoreModuleConfig extends FileNames {
     path: string;
 }
 
-export interface FrameworkCoreModuleRunConfig
-    extends FrameworkCoreModuleConfig {
+export interface FrameworkCoreModuleRunConfig extends FrameworkCoreModuleConfig {
     componentTemplate: (value: TemplateData) => string;
     storiesTemplate: (value: TemplateData) => string;
     testsTemplate: (value: TemplateData) => string;

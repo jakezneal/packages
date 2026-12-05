@@ -11,8 +11,7 @@ export type ComponentPathErrorType =
     (typeof ComponentPathError)[keyof typeof ComponentPathError];
 
 export type ParsedComponentPath =
-    | { name: string; folders: string[] }
-    | { error: ComponentPathErrorType };
+    { name: string; folders: string[] } | { error: ComponentPathErrorType };
 
 export const resolveFolders = (segments: string[]): string[] | undefined => {
     const folders: string[] = [];
