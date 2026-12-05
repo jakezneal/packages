@@ -14,10 +14,7 @@ const config: Linter.Config = {
     processor: 'vue/vue',
     plugins: {
         vue: pluginVue,
-        'vuejs-accessibility':
-            pluginVueAccessibility.configs['flat/recommended'][1].plugins[
-                'vuejs-accessibility'
-            ],
+        'vuejs-accessibility': pluginVueAccessibility,
     },
     rules: {
         // The core rule clashes with vue/script-indent's baseIndent in .vue files
