@@ -1,12 +1,19 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const placeholder = '{{HOLA_OUTPUT}}';
 
 const generatorDir = fileURLToPath(new URL('.', import.meta.url));
 const holaDir = resolve(generatorDir, '../../..');
+
+// jiti's register entry triggers Node's DEP0205 deprecation warning, so run its CLI instead
+const jitiCli = resolve(
+    dirname(createRequire(import.meta.url).resolve('jiti/package.json')),
+    'lib/jiti-cli.mjs',
+);
 
 const generate = (): void => {
     const template = readFileSync(resolve(generatorDir, 'README.md'), 'utf8');
@@ -20,12 +27,7 @@ const generate = (): void => {
     // Runs the entry directly because the package manager's script banner differs between versions
     const output = execFileSync(
         process.execPath,
-        [
-            '--import',
-            'jiti/register',
-            resolve(holaDir, 'src/index.ts'),
-            '--help',
-        ],
+        [jitiCli, resolve(holaDir, 'src/index.ts'), '--help'],
         {
             cwd: holaDir,
             encoding: 'utf8',
