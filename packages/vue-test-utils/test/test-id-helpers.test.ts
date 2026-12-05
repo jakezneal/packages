@@ -182,3 +182,62 @@ describe('addTestIdHelpers', () => {
         ).toBe('inner');
     });
 });
+
+const Option = defineComponent({
+    props: { label: { type: String, required: true } },
+    setup: (props) => () => h('li', props.label),
+});
+
+const Tag = defineComponent(
+    (props: { label: string }) => () => h('span', props.label),
+    { props: ['label'] },
+);
+
+const Menu = defineComponent({
+    render: () =>
+        h('div', [
+            h('ul', [
+                h(Option, { label: 'first', 'data-testid': 'option' }),
+                h(Option, { label: 'other', 'data-testid': 'other' }),
+                h(Option, { label: 'second', 'data-testid': 'option' }),
+            ]),
+            h(Tag, { label: 'first', 'data-testid': 'tag' }),
+            h(Tag, { label: 'second', 'data-testid': 'tag' }),
+        ]),
+});
+
+describe.each([
+    { name: 'defineComponent with props', component: Option, id: 'option' },
+    {
+        name: 'defineComponent with a setup function',
+        component: Tag,
+        id: 'tag',
+    },
+])('a $name child', ({ component, id }) => {
+    test('findComponentByTestId returns the first matching component', () => {
+        expect(
+            addTestIdHelpers(mount(Menu))
+                .findComponentByTestId(component, id)
+                ?.text(),
+        ).toBe('first');
+    });
+
+    test('findAllComponentsByTestId returns every matching component, in document order', () => {
+        expect(
+            addTestIdHelpers(mount(Menu))
+                .findAllComponentsByTestId(component, id)
+                .map((w) => w.text()),
+        ).toEqual(['first', 'second']);
+    });
+
+    test('nothing matches', () => {
+        const helpers = addTestIdHelpers(mount(Menu));
+
+        expect(
+            helpers.findComponentByTestId(component, 'missing'),
+        ).toBeUndefined();
+        expect(helpers.findAllComponentsByTestId(component, 'missing')).toEqual(
+            [],
+        );
+    });
+});

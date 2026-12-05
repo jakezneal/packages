@@ -1,22 +1,25 @@
 import { type DOMWrapper, type VueWrapper } from '@vue/test-utils';
-import { type ComponentOptions } from 'vue';
+import { type Component, type FunctionalComponent } from 'vue';
 
-export const addTestIdHelpers = (
-    wrapper: VueWrapper,
-): {
-    findByTestId: <T extends Node>(id: string) => DOMWrapper<T>;
-    findAllByTestId: <T extends Element>(id: string) => DOMWrapper<T>[];
+// Functional components come back from findAllComponents as DOMWrappers, not VueWrappers.
+type TestIdComponent = Exclude<Component, FunctionalComponent>;
+
+export interface TestIdHelpers {
+    findByTestId: <T extends Node>(testId: string) => DOMWrapper<T>;
+    findAllByTestId: <T extends Element>(testId: string) => DOMWrapper<T>[];
     findComponentByTestId: (
-        component: ComponentOptions,
-        id: string,
+        component: TestIdComponent,
+        testId: string,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
     ) => VueWrapper<any, any> | undefined;
     findAllComponentsByTestId: (
-        component: ComponentOptions,
-        id: string,
+        component: TestIdComponent,
+        testId: string,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- part of the published signature; a narrower type could break callers
     ) => VueWrapper<any, any>[];
-} => {
+}
+
+export const addTestIdHelpers = (wrapper: VueWrapper): TestIdHelpers => {
     const selector = (id: string) => `[data-testid="${id}"]`;
 
     const findByTestId = <T extends Node>(id: string) => {
@@ -39,14 +42,14 @@ export const addTestIdHelpers = (
         );
     };
 
-    const findComponentByTestId = (component: ComponentOptions, id: string) => {
+    const findComponentByTestId = (component: TestIdComponent, id: string) => {
         return wrapper
             .findAllComponents(component)
             ?.find((w) => hasTestId(w, id));
     };
 
     const findAllComponentsByTestId = (
-        component: ComponentOptions,
+        component: TestIdComponent,
         id: string,
     ) => {
         return wrapper
@@ -59,11 +62,5 @@ export const addTestIdHelpers = (
         findAllByTestId,
         findComponentByTestId,
         findAllComponentsByTestId,
-    } satisfies Pick<
-        VueWrapper,
-        | 'findByTestId'
-        | 'findAllByTestId'
-        | 'findComponentByTestId'
-        | 'findAllComponentsByTestId'
-    >;
+    };
 };

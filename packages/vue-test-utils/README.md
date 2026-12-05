@@ -71,6 +71,12 @@ setMocks({
 });
 ```
 
+The helpers' types are exported as `TestIdHelpers`, for example to type a wrapper as `VueWrapper & TestIdHelpers`:
+
+```ts
+import { type TestIdHelpers } from '@jakezneal/vue-test-utils/wrapper-plugins/test-id-helpers';
+```
+
 ## Testing
 
 Sometimes it's helpful to add a specific attribute to your tests to quickly and easily access your testable elements, without having to rely on specific markup. For this we recommend adding a `data-testid="someKey"` to your testable elements, and using the `findByTestId` helper. For example:
@@ -149,6 +155,8 @@ const componentTwo = wrapper.findComponentByTestId(
 Doing the above allows you to easily assert that the element you want to access is the correct component as well as ensuring it's the correct individual component you need to access.
 
 A component matches when the parent passed it `data-testid="<id>"`, or when its own root element has that `data-testid`. Components with `inheritAttrs: false` or several root nodes are found too, because the check reads what the parent passed. A component with several root nodes has no single root element, so it is never matched by the `data-testid` of the element around it. `findByTestId` and `findAllByTestId` query the rendered DOM, so for such components they find the element where the component puts the attribute.
+
+The component can be an options object, a `defineComponent` result or an imported single-file component. Single-file component types come from vue-tsc or Volar, or from a `DefineComponent` shim for `*.vue` imports. Functional components and generic `<script setup>` components aren't supported.
 
 ### `findAllComponentsByTestId`
 
