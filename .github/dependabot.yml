@@ -20,7 +20,6 @@ updates:
                   - patch
               exclude-patterns:
                   # 0.x packages can break in a minor release
-                  - '@clack/prompts'
                   - 'citty'
                   - 'tsdown'
       ignore:

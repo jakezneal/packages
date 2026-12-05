@@ -6,6 +6,7 @@ import {
     isCancel,
     log,
     outro,
+    type CANCEL_SYMBOL,
     type ConfirmOptions,
     type TextOptions,
 } from '@clack/prompts';
@@ -36,7 +37,9 @@ function ensureTerminal(withoutTerminal: string) {
     }
 }
 
-function bailIfCancelled<Value>(promptResponse: symbol | Value) {
+function bailIfCancelled<Value>(
+    promptResponse: typeof CANCEL_SYMBOL | Value,
+): Value {
     if (isCancel(promptResponse)) {
         const error = new Error();
         error.name = PROMPT_CANCELLED;
@@ -65,14 +68,16 @@ export async function confirm({
     return bailIfCancelled(await _confirm(options));
 }
 
-// clack resolves undefined, not an empty string, when nothing was typed
 export async function text({
     withoutTerminal,
     ...options
 }: TextOptions & WithoutTerminal): Promise<string | undefined> {
     ensureTerminal(withoutTerminal);
 
-    return bailIfCancelled(await _text(options));
+    const answer = bailIfCancelled(await _text(options));
+
+    // clack 1 resolves an empty string when nothing was typed; keep empty optional answers out of the config
+    return answer === '' ? undefined : answer;
 }
 
 function intro(value: string) {

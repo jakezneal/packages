@@ -89,7 +89,7 @@ export default defineCommand({
         }
 
         const { path } = args;
-        let componentPath = path;
+        let componentPath = path ?? '';
         let componentName = '';
 
         const componentNameValidation = async ({ prompt = true }) => {
