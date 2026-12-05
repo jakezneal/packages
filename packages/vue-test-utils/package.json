@@ -1,8 +1,18 @@
 {
     "name": "@jakezneal/vue-test-utils",
     "version": "0.3.2",
+    "description": "Helpers for setting up Vue Test Utils and finding elements by test ID",
+    "keywords": [
+        "vue",
+        "vue-test-utils",
+        "testing",
+        "vitest"
+    ],
     "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/vue-test-utils#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
     "type": "module",
+    "sideEffects": false,
     "repository": {
         "type": "git",
         "url": "git+https://github.com/jakezneal/packages.git",
@@ -26,8 +36,12 @@
     "module": "./dist/index.mjs",
     "types": "./dist/index.d.mts",
     "files": [
-        "./dist"
+        "./dist",
+        "CHANGELOG.md"
     ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
     "scripts": {
         "build": "tsdown src/index.ts \"src/directives/*.ts\" \"src/wrapper-plugins/*.ts\" --dts",
         "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
@@ -40,14 +54,18 @@
         "access": "public"
     },
     "devDependencies": {
+        "@types/lodash.merge": "^4.6.9",
         "@types/node": "^24.0.13",
+        "@vue/test-utils": "^2.4.6",
         "tsdown": "~0.23.8",
-        "typescript": "^5.8.3"
+        "typescript": "^5.8.3",
+        "vue": "^3.5.17"
+    },
+    "peerDependencies": {
+        "@vue/test-utils": "^2.4.6",
+        "vue": "^3.5.17"
     },
     "dependencies": {
-        "@types/lodash.merge": "^4.6.9",
-        "@vue/test-utils": "^2.4.6",
-        "lodash.merge": "^4.6.2",
-        "vue": "^3.5.17"
+        "lodash.merge": "^4.6.2"
     }
 }

@@ -8,7 +8,9 @@ Flat ESLint config that combines `@jakezneal/eslint-config-basic` and `@jakeznea
 pnpm add -D @jakezneal/eslint-config eslint@^9 "typescript@<6.1"
 ```
 
-`typescript` is a required peer dependency (`>=4.8.4`), even in a project that has no TypeScript components. The Vue config imports `@typescript-eslint/parser`, which loads `typescript` as soon as the config loads. Without it, ESLint stops with `Cannot find module 'typescript'` before it lints anything, including `.js` files.
+`eslint` (`^9.30.1`) is also a peer dependency, so your project provides its own copy.
+
+`typescript` is a required peer dependency (`>=4.8.4 <6.1.0`), even in a project that has no TypeScript components. The Vue config imports `@typescript-eslint/parser`, which loads `typescript` as soon as the config loads. Without it, ESLint stops with `Cannot find module 'typescript'` before it lints anything, including `.js` files.
 
 - npm 7 and later installs the peer for you. With `--legacy-peer-deps`, or a package manager that doesn't install peers, install `typescript` yourself.
 - Keep the version ranges in the command above. ESLint 10 and TypeScript 7 aren't supported yet: the typescript-eslint parser refuses to load with a TypeScript version it doesn't support, and installing without the ranges can pick those versions. ESLint 9 may print a deprecation notice when you install it. That is expected.

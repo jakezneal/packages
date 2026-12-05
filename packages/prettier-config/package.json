@@ -1,8 +1,16 @@
 {
     "name": "@jakezneal/prettier-config",
     "version": "0.2.0",
+    "description": "Shared Prettier config",
+    "keywords": [
+        "prettier",
+        "prettier-config"
+    ],
     "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/prettier-config#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
     "type": "module",
+    "sideEffects": false,
     "repository": {
         "type": "git",
         "url": "git+https://github.com/jakezneal/packages.git",
@@ -18,8 +26,12 @@
     "module": "./dist/index.mjs",
     "types": "./dist/index.d.mts",
     "files": [
-        "./dist"
+        "./dist",
+        "CHANGELOG.md"
     ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
     "scripts": {
         "build": "tsdown src/index.ts --dts --deps.never-bundle prettier",
         "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
@@ -36,5 +48,8 @@
         "prettier": "^3.6.2",
         "tsdown": "~0.23.8",
         "typescript": "^5.8.3"
+    },
+    "peerDependencies": {
+        "prettier": "^3.6.2"
     }
 }

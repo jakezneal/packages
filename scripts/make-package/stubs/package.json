@@ -1,8 +1,17 @@
 {
     "name": "@jakezneal/package",
     "version": "0.1.0",
+    "description": "",
+    "keywords": [],
     "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/{{PACKAGE_NAME}}#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git"
+    },
     "type": "module",
+    "sideEffects": false,
     "exports": {
         ".": {
             "types": "./dist/index.d.mts",
@@ -13,8 +22,12 @@
     "module": "./dist/index.mjs",
     "types": "./dist/index.d.mts",
     "files": [
-        "./dist"
+        "./dist",
+        "CHANGELOG.md"
     ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
     "scripts": {
         "build": "tsdown src/index.ts --dts",
         "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",

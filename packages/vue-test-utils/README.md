@@ -14,6 +14,8 @@ A set of utility functions for improved DX when writing tests using Vue.js and V
 pnpm add --save-dev @jakezneal/vue-test-utils
 ```
 
+`vue` and `@vue/test-utils` are peer dependencies. Your project provides them, so install them if your package manager doesn't do it for you.
+
 ## Setup
 
 Create a tests setup file (typically located at `tests/setup.ts`), and add it to your Vitest config file:

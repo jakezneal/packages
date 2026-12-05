@@ -31,6 +31,13 @@ const writeManifest = (packageDirectory: string, name: string): void => {
         manifest.repository.directory = `packages/${name}`;
     }
 
+    if (typeof manifest.homepage === 'string') {
+        manifest.homepage = manifest.homepage.replaceAll(
+            '{{PACKAGE_NAME}}',
+            name,
+        );
+    }
+
     writeFileSync(
         manifestPath,
         `${JSON.stringify(manifest, null, 4)}\n`,
@@ -105,6 +112,7 @@ const run = (name: string | undefined): number => {
 
 Next steps:
 - [ ] Run pnpm install
+- [ ] Fill in description and keywords in package.json
 - [ ] Add it to AGENTS.md (Packages), README.md and packages.code-workspace
 - [ ] Publish the first version by hand, then add a trusted publisher on npmjs.com (user jakezneal, repository packages, workflow release.yml)`);
 
