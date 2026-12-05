@@ -22,7 +22,6 @@ packages/
   hola/
     src/commands/            init, config, make-component, generate-readme
     src/commands/make-component/frameworks/{vue,react}/templates/
-    playground/              separate project (not a workspace package) for trying generated components
   eslint-config*/  prettier-config/  vue-test-utils/
   <name>/test/               Vitest tests, outside `src/` so they are never built or published
 tsconfig.base.json           shared compiler options, extended by every tsconfig
@@ -39,7 +38,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - Node `>=22.18.0` to develop, because tsdown needs it. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
 - `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
-- Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`, so Vitest never picks up the specs in Hola's `playground/`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown and unbuild never build or publish them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
+- Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown and unbuild never build or publish them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
 - ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
@@ -50,7 +49,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 pnpm -F @jakezneal/hola run play -- --help
 ```
 
-This runs `packages/hola/src/index.ts` through jiti. Hola's templates are TypeScript files that return the contents of the generated file.
+This runs `packages/hola/src/index.ts` through jiti. It runs inside `packages/hola`, which has no Hola config, so use it for `--help` only. To try `init`, `make:component` or `config`, run `pnpm run build`, then run `node <repository>/packages/hola/dist/index.mjs <command>` from a scratch project outside the repository. Hola's templates are TypeScript files that return the contents of the generated file.
 
 ### Scaffolding a package
 
@@ -83,7 +82,7 @@ Hola's tests build Hola from source into a temporary directory once per run (abo
 
 ### Stop and ask before you
 
-- Add, remove or upgrade a dependency in any `package.json` (root, `packages/*`, `packages/hola/playground/` or `scripts/make-package/stubs/`) or a `catalog` entry in `pnpm-workspace.yaml`, or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
+- Add, remove or upgrade a dependency in any `package.json` (root, `packages/*` or `scripts/make-package/stubs/`) or a `catalog` entry in `pnpm-workspace.yaml`, or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
@@ -96,7 +95,7 @@ Hola's tests build Hola from source into a temporary directory once per run (abo
 ### Never
 
 - Commit `.env` files or any file that holds secrets. Common env files (`.env`, `.env.local` and `.env.*.local`) are gitignored.
-- Store API keys, tokens or other secrets in plaintext anywhere in the codebase, including tests, fixtures, Hola templates and the playground. CI publishes to npm through trusted publishing (GitHub OIDC), so CI stores no npm token, and uses only `GITHUB_TOKEN` from GitHub Actions.
+- Store API keys, tokens or other secrets in plaintext anywhere in the codebase, including tests, fixtures and Hola templates. CI publishes to npm through trusted publishing (GitHub OIDC), so CI stores no npm token, and uses only `GITHUB_TOKEN` from GitHub Actions.
 - Use `@ts-ignore` or `@ts-nocheck`. Use `@ts-expect-error` only with a description on the same line saying exactly why. The same applies to `eslint-disable-next-line <rule> -- <why>`; never disable a rule for a whole file.
 - Version or publish anything. See Changesets and releases.
 
@@ -133,7 +132,6 @@ Propose the bump type and leave the owner to confirm it. No changeset is needed 
 - tests and test-only config (`packages/*/test/`, `vitest.config.ts`)
 - `scripts/make-package`
 - `AGENTS.md` and other root docs
-- `packages/hola/playground/`
 
 ### Commits
 

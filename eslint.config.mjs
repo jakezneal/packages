@@ -9,7 +9,7 @@ const sourceFiles = ['**/*.{ts,mts,cts,js,mjs,cjs}'];
  */
 const config = [
     {
-        ignores: ['**/dist/**', 'packages/hola/playground/**'],
+        ignores: ['**/dist/**'],
     },
     {
         ...basic,

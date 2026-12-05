@@ -23,7 +23,6 @@ declare module 'vitest' {
 const excludedFromMirror = new Set([
     'node_modules',
     'dist',
-    'playground',
     'test',
     '.turbo',
     'coverage',
