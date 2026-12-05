@@ -2,7 +2,7 @@ packages:
     - 'packages/*'
 
 catalog:
-    '@types/node': ^24.19.4
+    '@types/node': ^26.6.11
     eslint: ^9.30.1
     jiti: ^2.7.0
     prettier: ^3.6.2
