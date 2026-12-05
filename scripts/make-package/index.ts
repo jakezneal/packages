@@ -12,6 +12,8 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(__dirname, '../../');
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const STUB_TSCONFIG_BASE = '../../../tsconfig.base.json';
+const PACKAGE_TSCONFIG_BASE = '../../tsconfig.base.json';
 const USAGE = 'Usage: pnpm run make:package <name>';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -41,6 +43,30 @@ const writeManifest = (packageDirectory: string, name: string): void => {
     writeFileSync(
         manifestPath,
         `${JSON.stringify(manifest, null, 4)}\n`,
+        'utf-8',
+    );
+};
+
+const writeTsconfig = (packageDirectory: string): void => {
+    const tsconfigPath = resolve(packageDirectory, './tsconfig.json');
+    const source = readFileSync(tsconfigPath, 'utf-8');
+    const tsconfig: unknown = JSON.parse(source);
+    const stubBase = JSON.stringify(STUB_TSCONFIG_BASE);
+
+    if (
+        !isRecord(tsconfig) ||
+        tsconfig.extends !== STUB_TSCONFIG_BASE ||
+        !source.includes(stubBase)
+    ) {
+        throw new Error(
+            `The stub tsconfig.json must extend "${STUB_TSCONFIG_BASE}"`,
+        );
+    }
+
+    // Replaced as text: JSON.stringify would expand arrays that Prettier keeps inline.
+    writeFileSync(
+        tsconfigPath,
+        source.replace(stubBase, JSON.stringify(PACKAGE_TSCONFIG_BASE)),
         'utf-8',
     );
 };
@@ -93,6 +119,7 @@ const run = (name: string | undefined): number => {
 
         writeManifest(packageDirectory, name);
         writeReadme(packageDirectory, name);
+        writeTsconfig(packageDirectory);
     } catch (error) {
         console.error(error);
 
