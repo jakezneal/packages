@@ -1,24 +1,81 @@
 # 📦 Packages
 
-This is a monorepo of packages that contains my most commonly used config/functionality, powered by:
-
-- 🏎 [Turborepo](https://turbo.build/repo) — High-performance build system for Monorepos
-- 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown
+This is a monorepo of my most commonly used front-end config and tooling, published to npm under the `@jakezneal` scope.
 
 ## What's inside?
 
-This monorepo includes the following packages:
+- 🪄 [Hola](packages/hola/README.md) ([`@jakezneal/hola`](https://www.npmjs.com/package/@jakezneal/hola)) — CLI that scaffolds Vue and React components with spec and Storybook story files
+- 🅿️ [Prettier Config](packages/prettier-config/README.md) ([`@jakezneal/prettier-config`](https://www.npmjs.com/package/@jakezneal/prettier-config)) — Shared Prettier config
+- ❌ [ESLint Config (Basic)](packages/eslint-config-basic/README.md) ([`@jakezneal/eslint-config-basic`](https://www.npmjs.com/package/@jakezneal/eslint-config-basic)) — Base flat ESLint config
+- ❌ [ESLint Config (Vue)](packages/eslint-config-vue/README.md) ([`@jakezneal/eslint-config-vue`](https://www.npmjs.com/package/@jakezneal/eslint-config-vue)) — Flat ESLint config for Vue single-file components, with accessibility rules
+- ❌ [ESLint Config](packages/eslint-config/README.md) ([`@jakezneal/eslint-config`](https://www.npmjs.com/package/@jakezneal/eslint-config)) — Flat ESLint config that combines the basic and Vue configs
+- 🧪 [Vue Test Utils](packages/vue-test-utils/README.md) ([`@jakezneal/vue-test-utils`](https://www.npmjs.com/package/@jakezneal/vue-test-utils)) — Helpers for setting up Vue Test Utils and finding elements by test ID
 
-### Apps and Packages
+Every package needs Node.js 22.13.0 or later.
 
-- 🪄 [Hola](packages/hola) — A CLI for configuring and scaffolding front-end projects
-- 🅿️ [Prettier Config](packages/prettier-config) — My personal Prettier config
-- ❌ [ESLint Config](packages/eslint-config) — My personal ESLint config
-- 🧪 [Vue Test Utils](packages/vue-test-utils) — Utility functions to improve DX when writing tests in Vue.js
+## Powered by
 
-## Releasing a new version
+- 🧰 [pnpm](https://pnpm.io/workspaces) 12.25.1 — Package manager, with workspaces
+- 🏎 [Turborepo](https://turborepo.dev) — High-performance build system for monorepos
+- 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown. It builds the ESM-only config and utility packages
+- 🛠 [unbuild](https://github.com/unjs/unbuild) — Rollup-based build tool, which builds Hola
+- 🦋 [Changesets](https://github.com/changesets/changesets) — Versioning, changelogs and publishing
+- 👷 [GitHub Actions](https://docs.github.com/en/actions) — CI on pull requests and pushes to `main`, and the release workflow
 
-- Run `pnpm run changeset` which will bump package versions for any packages that have been changed
-- Run `pnpm run version` which will add relevant entries to CHANGELOGs
-- If the changes are within Hola then run `pnpm -F @jakezneal/hola run version` to update the README with the new version number
-- Run `pnpm run release` which will build the packages and then publish them to NPM
+## Getting started
+
+You'll need:
+
+- [Node.js](https://nodejs.org) 22.18.0 or later. CI uses the version in `.node-version`.
+- [pnpm](https://pnpm.io/installation) 12.25.1, installed globally. pnpm doesn't switch versions for this repository, and with any other version `pnpm install` and `pnpm -F` fail with `ERR_PNPM_UNSUPPORTED_ENGINE`.
+
+Then install the dependencies:
+
+```sh
+pnpm install --frozen-lockfile
+```
+
+## Development
+
+| Command              | What it does                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `pnpm run build`     | Builds every package with Turborepo, in dependency order                         |
+| `pnpm run typecheck` | Type-checks every package and the package generator                              |
+| `pnpm run check`     | Checks formatting with Prettier, then lints with ESLint and fails on any warning |
+
+[CI](.github/workflows/ci.yml) runs the same install, build, type check and check on pull requests and pushes to `main`, and before every release. It also checks that `pnpm-lock.yaml` is a single YAML document, and that Hola runs from source.
+
+### Running Hola from source
+
+```sh
+pnpm -F @jakezneal/hola run play -- --help
+```
+
+This runs Hola's TypeScript source through jiti, with no build step, and prints its usage.
+
+### Adding a package
+
+```sh
+pnpm run make:package <name>
+```
+
+This copies `scripts/make-package/stubs` to `packages/<name>` as `@jakezneal/<name>`. Names use lower-case letters, numbers and hyphens, and start with a letter or number. It then prints a checklist of next steps, including adding the package to this README.
+
+## Releasing
+
+Versions and changelogs come from [Changesets](https://github.com/changesets/changesets), and the [Release workflow](.github/workflows/release.yml) publishes to npm.
+
+1. Add a changeset to any change that alters what a published package ships. Run `pnpm run changeset`, choose the packages and bump types, write a summary, and commit the new file in `.changeset/` with the change. It records the release but doesn't bump any versions. Changes to docs, CI or root tooling don't need one.
+2. When changesets reach `main`, the Release workflow runs CI, then opens or updates a "Version Packages" pull request. It bumps the versions, updates each package's `CHANGELOG.md` and removes the changesets.
+3. If that pull request bumps Hola, check out its branch just before merging, run `pnpm -F @jakezneal/hola run version`, then commit and push the result, so Hola's README shows the new version.
+4. Merge the "Version Packages" pull request. The Release workflow builds the packages and publishes the new versions to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers/), so no npm token is stored, and each version gets provenance.
+
+A new package's first version is published by hand. Once it's on npm, it needs its own trusted publisher before the Release workflow can publish it.
+
+## Contributing
+
+Rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
+
+## Licence
+
+[MIT](LICENSE)
