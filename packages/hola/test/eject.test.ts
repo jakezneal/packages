@@ -1,6 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, inject, test } from 'vitest';
 import {
     createProject,
     listFiles,
@@ -37,6 +39,12 @@ const frameworks = {
         },
     },
 } as const;
+
+const ejectedHeader = `/**
+ * @param {import('@jakezneal/hola').MakeComponentTemplateData} value
+ * @returns {string}
+ */
+`;
 
 type Part = keyof (typeof frameworks)['vue']['templates'];
 
@@ -154,8 +162,112 @@ describe.each(Object.entries(frameworks))('%s', (framework, names) => {
             }
         },
     );
-});
 
-test.todo(
-    "T-38: ejectStub's renames match nothing in the built templates, so ejected templates aren't typed",
-);
+    test('every ejected template starts with a JSDoc header typing value as MakeComponentTemplateData', () => {
+        const project = createProject({ config: config(true, true) });
+
+        expect(
+            runHola(project.dir, ['make:component', '--eject']).exitCode,
+        ).toBe(0);
+
+        for (const part of parts) {
+            const built = readFileSync(
+                join(
+                    inject('holaPackage'),
+                    'dist/commands/make-component/frameworks',
+                    framework,
+                    'templates',
+                    `${names.templates[part]}.mjs`,
+                ),
+                'utf-8',
+            );
+
+            expect(
+                readFile(
+                    project.dir,
+                    `${templatesDir(framework)}/${names.templates[part]}.mjs`,
+                ),
+            ).toBe(ejectedHeader + built);
+        }
+    });
+
+    test.each(['nodenext', 'bundler'])(
+        'TypeScript (%s) accepts the unedited ejected templates and rejects a misuse of value',
+        (moduleResolution) => {
+            const project = createProject({ config: config(true, true) });
+
+            expect(
+                runHola(project.dir, ['make:component', '--eject']).exitCode,
+            ).toBe(0);
+
+            mkdirSync(join(project.dir, 'node_modules', '@jakezneal'), {
+                recursive: true,
+            });
+            symlinkSync(
+                inject('holaPackage'),
+                join(project.dir, 'node_modules', '@jakezneal', 'hola'),
+                'dir',
+            );
+
+            const component = readFile(
+                project.dir,
+                `${templatesDir(framework)}/${names.templates.component}.mjs`,
+            );
+            const misuse = component.replace(
+                'value.component.name.pascal',
+                'value.component.name.foo',
+            );
+
+            expect(misuse).not.toBe(component);
+            writeFileSync(join(project.dir, 'misuse.mjs'), misuse);
+
+            writeFileSync(
+                join(project.dir, 'tsconfig.json'),
+                JSON.stringify({
+                    compilerOptions: {
+                        allowJs: true,
+                        checkJs: true,
+                        noEmit: true,
+                        strict: true,
+                        skipLibCheck: false,
+                        module:
+                            moduleResolution === 'bundler'
+                                ? 'esnext'
+                                : 'nodenext',
+                        moduleResolution,
+                        types: [],
+                    },
+                    include: ['.hola/**/*.mjs', 'misuse.mjs'],
+                }),
+            );
+
+            const tsc = spawnSync(
+                process.execPath,
+                [
+                    createRequire(import.meta.url).resolve(
+                        'typescript/bin/tsc',
+                    ),
+                    '-p',
+                    project.dir,
+                    '--pretty',
+                    'false',
+                ],
+                { cwd: project.dir, encoding: 'utf8', timeout: 10_000 },
+            );
+
+            expect({
+                status: tsc.status,
+                stdout: tsc.stdout.trim().split('\n'),
+                stderr: tsc.stderr,
+            }).toEqual({
+                status: 2,
+                stdout: [
+                    expect.stringMatching(
+                        /^misuse\.mjs\(\d+,\d+\): error TS2339: Property 'foo' does not exist on type 'ComponentNameCaseVariants'\.$/,
+                    ),
+                ],
+                stderr: '',
+            });
+        },
+    );
+});

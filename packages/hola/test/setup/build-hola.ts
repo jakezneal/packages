@@ -17,6 +17,7 @@ import type { TestProject } from 'vitest/node';
 declare module 'vitest' {
     export interface ProvidedContext {
         holaCli: string;
+        holaPackage: string;
     }
 }
 
@@ -94,6 +95,7 @@ export default function setup(project: TestProject): () => void {
     }
 
     project.provide('holaCli', join(mirror, 'dist', 'index.mjs'));
+    project.provide('holaPackage', mirror);
 
     return teardown;
 }

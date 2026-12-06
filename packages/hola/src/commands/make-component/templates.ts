@@ -9,6 +9,12 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url), {
     windows: process.platform === 'win32',
 });
 
+const ejectedTemplateTypes = `/**
+ * @param {import('@jakezneal/hola').MakeComponentTemplateData} value
+ * @returns {string}
+ */
+`;
+
 interface TemplateWriters {
     component: () => Promise<void>;
     stories: () => Promise<void>;
@@ -93,11 +99,7 @@ export const ejectStub = async (path: string): Promise<void> => {
 
     writeFileSync(
         await ejectedTemplatePath(`${path}.mjs`),
-        [
-            stubContent
-                .replaceAll('TemplateData', 'MakeComponentTemplateData')
-                .replace("'../types'", "'@jakezneal/hola'"),
-        ].join('\n'),
+        `${ejectedTemplateTypes}${stubContent}`,
         'utf-8',
     );
 
