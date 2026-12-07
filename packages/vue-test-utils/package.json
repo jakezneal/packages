@@ -1,6 +1,6 @@
 {
     "name": "@jakezneal/vue-test-utils",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "description": "Helpers for setting up Vue Test Utils and finding elements by test ID",
     "keywords": [
         "vue",
