@@ -11,6 +11,3 @@ catalog:
     vitest: ^5.1.2
 
 pmOnFail: ignore
-
-allowBuilds:
-    esbuild: true
