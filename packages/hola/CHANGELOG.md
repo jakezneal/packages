@@ -1,5 +1,11 @@
 # @jakezneal/hola
 
+## 1.11.1
+
+### Patch Changes
+
+- 95c3075: Moved the prompt and package.json helpers into @jakezneal/cli-kit
+
 ## 1.11.0
 
 ### Minor Changes
