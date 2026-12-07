@@ -2,7 +2,7 @@
 
 Base flat ESLint config for TypeScript projects. It parses TypeScript itself, includes typescript-eslint's recommended rules, and adds an enum ban, a ban on `any`, return types on exported functions and function expressions in place of function declarations.
 
-It lints TypeScript files only (`.ts`, `.tsx`, `.mts` and `.cts`). JavaScript files (`.js`, `.mjs` and `.cjs`) and other files such as `.vue` get no rules from it, and JavaScript-only projects aren't supported. Add your own config for those files.
+It lints TypeScript files only (`.ts`, `.tsx`, `.mts` and `.cts`). JavaScript files (`.js`, `.mjs` and `.cjs`) and other files such as `.vue` get no rules from it, and JavaScript-only projects aren't supported. Add your own config for those files. For Vue projects, use [`@jakezneal/eslint-config-vue`](../eslint-config-vue/README.md), which builds on this config and applies it to `.vue` scripts.
 
 ## Installation
 

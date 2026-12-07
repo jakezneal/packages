@@ -1,14 +1,24 @@
-import * as tsParser from '@typescript-eslint/parser';
+import basic from '@jakezneal/eslint-config-basic';
 import type { Linter } from 'eslint';
 import pluginVue from 'eslint-plugin-vue';
 import pluginVueAccessibility from 'eslint-plugin-vuejs-accessibility';
+import tseslint from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 
-const config: Linter.Config = {
-    files: ['**/*.vue'],
+const vueFiles = ['**/*.vue'];
+
+const typescriptForVue = basic.map((basicConfig): Linter.Config =>
+    basicConfig.files
+        ? { ...basicConfig, files: [...basicConfig.files, ...vueFiles] }
+        : basicConfig,
+);
+
+const vue = {
+    name: '@jakezneal/eslint-config-vue/vue',
+    files: vueFiles,
     languageOptions: {
         parser: vueParser,
-        parserOptions: { parser: { ts: tsParser } },
+        parserOptions: { parser: tseslint.parser },
         sourceType: 'module',
     },
     processor: 'vue/vue',
@@ -19,6 +29,7 @@ const config: Linter.Config = {
     rules: {
         // The core rule clashes with vue/script-indent's baseIndent in .vue files
         indent: 'off',
+        'vue/block-lang': ['error', { script: { lang: 'ts' } }],
         'vue/no-console': [1],
         'vue/attribute-hyphenation': [1, 'always'],
         'vue/attributes-order': [
@@ -245,6 +256,8 @@ const config: Linter.Config = {
         'vuejs-accessibility/role-has-required-aria-props': [1],
         'vuejs-accessibility/tabindex-no-positive': [1],
     },
-};
+} satisfies Linter.Config;
+
+const config: Linter.Config[] = [...typescriptForVue, vue];
 
 export default config;

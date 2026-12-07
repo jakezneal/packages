@@ -74,9 +74,6 @@ importers:
 
   packages/eslint-config:
     dependencies:
-      '@jakezneal/eslint-config-basic':
-        specifier: workspace:*
-        version: link:../eslint-config-basic
       '@jakezneal/eslint-config-vue':
         specifier: workspace:*
         version: link:../eslint-config-vue
@@ -133,9 +130,9 @@ importers:
 
   packages/eslint-config-vue:
     dependencies:
-      '@typescript-eslint/parser':
-        specifier: ^8.74.0
-        version: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@jakezneal/eslint-config-basic':
+        specifier: workspace:*
+        version: link:../eslint-config-basic
       eslint-plugin-vue:
         specifier: ^10.13.0
         version: 10.13.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(vue-eslint-parser@10.5.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))
@@ -161,6 +158,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.74.0
+        version: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))

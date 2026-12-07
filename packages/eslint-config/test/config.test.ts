@@ -1,3 +1,4 @@
+import vue from '@jakezneal/eslint-config-vue';
 import { ESLint, type Linter } from 'eslint';
 import { describe, expect, test } from 'vitest';
 import config from '../src';
@@ -17,6 +18,10 @@ const lint = async (
 };
 
 describe('eslint-config', () => {
+    test('re-exports the Vue config', () => {
+        expect(config).toBe(vue);
+    });
+
     test('lints a clean JavaScript file with no messages', async () => {
         expect(
             await lint("export const greeting = 'hello';\n", 'clean.js'),

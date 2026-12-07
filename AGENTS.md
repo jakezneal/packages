@@ -9,9 +9,9 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
 - `@jakezneal/hola` (`packages/hola`, tsdown): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
-- `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): combines the basic and Vue ESLint configs.
+- `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): re-exports the Vue ESLint config until it is archived.
 - `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint config for TypeScript files only, an array export that includes typescript-eslint's recommended rules plus the enum, `any`, exported return type and `func-style` rules.
-- `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules.
+- `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules built on the basic config, TypeScript only, an array export.
 - `@jakezneal/prettier-config` (`packages/prettier-config`, tsdown): shared Prettier options.
 - `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsdown): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
 

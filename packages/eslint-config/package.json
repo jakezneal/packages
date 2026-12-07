@@ -1,7 +1,7 @@
 {
     "name": "@jakezneal/eslint-config",
     "version": "0.2.0",
-    "description": "Flat ESLint config that combines the basic and Vue configs",
+    "description": "Re-exports @jakezneal/eslint-config-vue",
     "keywords": [
         "eslint",
         "eslint-config",
@@ -62,7 +62,6 @@
         "typescript-eslint": "^8.74.0"
     },
     "dependencies": {
-        "@jakezneal/eslint-config-basic": "workspace:*",
         "@jakezneal/eslint-config-vue": "workspace:*"
     }
 }

@@ -1,13 +1,15 @@
 {
     "name": "@jakezneal/eslint-config-vue",
     "version": "0.3.0",
-    "description": "Flat ESLint config for Vue single-file components, with accessibility rules",
+    "description": "Flat ESLint config for Vue projects with TypeScript, built on eslint-config-basic, with accessibility rules",
     "keywords": [
         "eslint",
         "eslint-config",
         "eslintconfig",
         "flat-config",
         "vue",
+        "typescript",
+        "typescript-eslint",
         "accessibility"
     ],
     "license": "MIT",
@@ -54,14 +56,16 @@
         "prettier": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
+        "typescript-eslint": "^8.74.0",
         "vitest": "catalog:"
     },
     "peerDependencies": {
         "eslint": "^9.30.1",
-        "typescript": ">=4.8.4 <6.1.0"
+        "typescript": ">=4.8.4 <6.1.0",
+        "typescript-eslint": "^8.74.0"
     },
     "dependencies": {
-        "@typescript-eslint/parser": "^8.74.0",
+        "@jakezneal/eslint-config-basic": "workspace:*",
         "eslint-plugin-vue": "^10.13.0",
         "eslint-plugin-vuejs-accessibility": "^2.6.3",
         "vue-eslint-parser": "^10.5.1"
