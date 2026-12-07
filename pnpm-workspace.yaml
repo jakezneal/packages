@@ -10,4 +10,17 @@ catalog:
     typescript: ^6.0.3
     vitest: ^5.1.2
 
+permissions:
+    tsdown:
+        skills: true
+
 pmOnFail: ignore
+
+skills:
+    dirs:
+        - .agent/skills
+        - .agents/skills
+        - .claude/skills
+        - .cursor/skills
+        - .gemini/skills
+        - .github/skills

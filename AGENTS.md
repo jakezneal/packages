@@ -9,6 +9,8 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
 - `@jakezneal/hola` (`packages/hola`, tsdown): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
+- `@jakezneal/primer` (`packages/primer`, tsdown): CLI and library that prime a codebase with AI agent instructions. It renders `AGENTS.md` and `CLAUDE.md` from its bundled templates, using values detected from `package.json` and passed in by flags, `--context` or prompts, and can copy bundled skills into `.claude/skills/`. Binary name: `primer`. The library entry is `prime()`.
+- `@jakezneal/cli-kit` (`packages/cli-kit`, tsdown): prompt wrappers (`select`, `multiselect`, `confirm`, `text`, `promptScope`) and `package.json` readers shared by Hola and Primer.
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): re-exports the Vue ESLint config until it is archived.
 - `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint config for TypeScript files only, an array export that includes typescript-eslint's recommended rules plus the enum, `any`, exported return type and `func-style` rules.
 - `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules built on the basic config, TypeScript only, an array export.
@@ -22,7 +24,11 @@ packages/
   hola/
     src/commands/            init, config, make-component, generate-readme
     src/commands/make-component/frameworks/{vue,react}/templates/
-  eslint-config*/  prettier-config/  vue-test-utils/
+  primer/
+    src/                     cli.ts is the bin, index.ts the library entry, templates.ts must stay directly in src/
+    templates/               AGENTS.md.tmpl and CLAUDE.md.tmpl, plus skills/<name>/SKILL.md (copied byte for byte)
+    test/fixtures/           fixture templates and skills for the tests
+  cli-kit/  eslint-config*/  prettier-config/  vue-test-utils/
   <name>/test/               Vitest tests, outside `src/` so they are never built or published
 tsconfig.base.json           shared compiler options, extended by every tsconfig
 scripts/make-package/        generator behind `pnpm run make:package`
@@ -32,7 +38,8 @@ scripts/make-package/        generator behind `pnpm run make:package`
 
 ### Toolchain
 
-- pnpm workspaces. pnpm 12.25.1 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
+- pnpm workspaces. pnpm 12.26.0 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
+- `pnpm-workspace.yaml` grants tsdown's skill (`permissions.tsdown.skills`) and lists the folders pnpm links skills into (`skills.dirs`: `.agent`, `.agents`, `.claude`, `.cursor`, `.gemini` and `.github`, each under `skills`). Those folders hold symlinks into `node_modules`, so tools that write skills must never write through them.
 - Dependency build scripts are blocked: `pnpm-workspace.yaml` has no `allowBuilds` entries, and no dependency needs a build script.
 - Shared devDependencies (`@types/node`, `eslint`, `jiti`, `prettier`, `tsdown`, `typescript` and `vitest`) take their range from the `catalog` in `pnpm-workspace.yaml`. The packages and the `make:package` stub list them as `catalog:`, and `pnpm pack` writes the real range into the tarball. Peer ranges stay literal.
 - Node `>=22.22.2` to develop: tsdown needs 22.18, and jsdom 31 and @vue/test-utils 2.6 (through nopt 10) need 22.22.2. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
@@ -50,6 +57,14 @@ pnpm -F @jakezneal/hola run play -- --help
 ```
 
 This runs `packages/hola/src/index.ts` through jiti. It runs inside `packages/hola`, which has no Hola config, so use it for `--help` only. To try `init`, `make:component` or `config`, run `pnpm run build`, then run `node <repository>/packages/hola/dist/index.mjs <command>` from a scratch project outside the repository. Hola's templates are TypeScript files that return the contents of the generated file.
+
+### Running Primer from source
+
+```sh
+pnpm -F @jakezneal/primer run play -- --help
+```
+
+This runs `packages/primer/src/cli.ts` through jiti. To try it on a project, run `pnpm run build`, then run `node <repository>/packages/primer/dist/cli.mjs --yes --description "..."` from a scratch project outside the repository.
 
 ### Scaffolding a package
 
@@ -105,6 +120,10 @@ Hola's templates in `packages/hola/src/commands/make-component/frameworks/{vue,r
 
 A change to Hola's output must come with updated golden copies. After an intended template change, run `pnpm -F @jakezneal/hola exec vitest run test/templates.test.ts --update`, then read the `test/__snapshots__/templates.test.ts.snap` diff and include it in the change.
 
+### Primer templates
+
+Primer's `templates/AGENTS.md.tmpl` and `templates/CLAUDE.md.tmpl` are product features of the CLI. Edit them only when the task is about Primer's output, and update `packages/primer/test/fixtures/templates/` to match. After an intended change, run `pnpm -F @jakezneal/primer exec vitest run test/render.test.ts --update`, then read the `test/__snapshots__/render.test.ts.snap` diff and include it in the change.
+
 ### Changesets and releases
 
 Versioning and publishing belong to the repository owner, never to an agent.
@@ -155,7 +174,7 @@ Run these checks in this session and read their output before reporting a task d
 3. `pnpm run typecheck` has no new errors against the baseline (none, if the baseline was clean).
 4. `pnpm run check` exits 0. It runs a read-only Prettier check across the repo, then lint with zero warnings allowed.
     - Fix formatting with `pnpm exec prettier --write --ignore-unknown <files>`. Never use `pnpm run format`, which rewrites unrelated files.
-5. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage. This needs the pinned pnpm version.
+5. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage. If you changed Primer, do the same with `@jakezneal/primer`. This needs the pinned pnpm version.
 6. No `any`, secrets or unnecessary comments introduced. A changeset is added when one is needed. Nothing is versioned or published.
 7. `pnpm run test` exits 0 with no new failures against the baseline. Report its result from this session; never report tests as passed without running them.
 

@@ -3,7 +3,7 @@ import { defineCommand } from 'citty';
 import config from '../../config';
 
 import { intro, log, note, outro } from '@clack/prompts';
-import { confirm, promptScope, text } from '../../prompts';
+import { confirm, promptScope, text } from '@jakezneal/cli-kit';
 
 import { writeConfig } from '../../utils';
 import { ComponentPathError, parseComponentPath } from './component-path';

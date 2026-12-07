@@ -1,14 +1,17 @@
 import { log } from '@clack/prompts';
+import {
+    confirm,
+    packageJsonProblemReasons,
+    promptScope,
+    readDependencies,
+    readPackageJson,
+    select,
+    text,
+} from '@jakezneal/cli-kit';
 import { writeFileSync } from 'fs';
 import { resolve } from 'pathe';
 import type { FrameworkSelectOption } from './commands/init/types';
 import configObject from './config';
-import {
-    isRecord,
-    packageJsonProblemReasons,
-    readPackageJson,
-} from './package-json';
-import { confirm, promptScope, select, text } from './prompts';
 import type { FrameworkOption, HolaConfig } from './types';
 
 export const writeConfig = async ({
@@ -21,16 +24,7 @@ export const writeConfig = async ({
     const packageJson = readPackageJson(rootDir);
 
     const dependencies: Record<string, unknown> =
-        'manifest' in packageJson
-            ? {
-                  ...(isRecord(packageJson.manifest.dependencies)
-                      ? packageJson.manifest.dependencies
-                      : {}),
-                  ...(isRecord(packageJson.manifest.devDependencies)
-                      ? packageJson.manifest.devDependencies
-                      : {}),
-              }
-            : {};
+        'manifest' in packageJson ? readDependencies(packageJson.manifest) : {};
 
     const withoutTerminal = initialise
         ? "Can't ask the setup questions without a terminal. Run hola init in a terminal"

@@ -1,0 +1,68 @@
+{
+    "name": "@jakezneal/primer",
+    "version": "0.1.0",
+    "description": "CLI and library that prime a codebase with AI agent instructions and skills",
+    "keywords": [
+        "cli",
+        "ai",
+        "agents",
+        "claude",
+        "agents-md",
+        "skills",
+        "scaffolding"
+    ],
+    "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/primer#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/primer"
+    },
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.mts",
+            "default": "./dist/index.mjs"
+        }
+    },
+    "main": "./dist/index.mjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts",
+    "bin": {
+        "primer": "./dist/cli.mjs"
+    },
+    "files": [
+        "dist",
+        "templates",
+        "CHANGELOG.md"
+    ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
+    "scripts": {
+        "build": "tsdown src/index.ts src/cli.ts --unbundle --dts",
+        "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+        "format": "prettier --write \"**/*.{ts,md,json}\"",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint . --max-warnings 0",
+        "test": "vitest run",
+        "prepack": "pnpm build",
+        "play": "jiti ./src/cli.ts"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.9.0",
+        "@jakezneal/cli-kit": "workspace:*",
+        "citty": "^0.2.2"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "jiti": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

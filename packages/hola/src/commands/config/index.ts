@@ -1,7 +1,7 @@
 import { log } from '@clack/prompts';
+import { promptScope } from '@jakezneal/cli-kit';
 import { defineCommand } from 'citty';
 import { loadHolaConfig } from '../../config';
-import { promptScope } from '../../prompts.js';
 
 export default defineCommand({
     meta: {

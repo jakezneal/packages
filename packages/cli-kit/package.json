@@ -1,0 +1,59 @@
+{
+    "name": "@jakezneal/cli-kit",
+    "version": "0.1.0",
+    "description": "Shared prompt and package.json helpers for Jake Neal's CLIs",
+    "keywords": [
+        "cli",
+        "prompts",
+        "clack",
+        "package-json"
+    ],
+    "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/cli-kit#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/cli-kit"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.mts",
+            "default": "./dist/index.mjs"
+        }
+    },
+    "main": "./dist/index.mjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts",
+    "files": [
+        "./dist",
+        "CHANGELOG.md"
+    ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
+    "scripts": {
+        "build": "tsdown src/index.ts --dts",
+        "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+        "format": "prettier --write \"**/*.{ts,md,json}\"",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint . --max-warnings 0",
+        "test": "vitest run",
+        "prepack": "pnpm build"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.9.0",
+        "pathe": "^2.0.3"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

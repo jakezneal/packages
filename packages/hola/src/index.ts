@@ -1,19 +1,9 @@
 #!/usr/bin/env node
 
+import { readPackageVersion } from '@jakezneal/cli-kit';
 import { defineCommand, runMain } from 'citty';
-import { readFileSync } from 'fs';
 
-const holaPackage: unknown = JSON.parse(
-    readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
-);
-
-const version =
-    typeof holaPackage === 'object' &&
-    holaPackage !== null &&
-    'version' in holaPackage &&
-    typeof holaPackage.version === 'string'
-        ? holaPackage.version
-        : undefined;
+const version = readPackageVersion(new URL('../package.json', import.meta.url));
 
 const main = defineCommand({
     meta: {

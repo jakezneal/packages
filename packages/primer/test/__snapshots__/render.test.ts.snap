@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the bundled AGENTS.md template > renders to the golden copy 1`] = `
+"## fixture-app rules
+
+fixture-app is a test fixture app: TypeScript, Zod. These rules apply to every change, by people and AI agents alike. \`README.md\` has the details.
+
+### Essentials
+
+- Enums are \`as const\` objects with a derived \`<Name>Type\` union. Never the \`enum\` keyword.
+- Exported functions, components included, declare their return type. Prefer \`satisfies\` to annotations and type assertions.
+- Comments only when absolutely necessary: to explain a non-obvious why (a workaround, an upstream bug, a browser quirk, a constraint the code can't express). Never restate what the code does, leave commented-out code, or narrate changes ("added", "now uses"). Keep existing comments that explain a why.
+- Validate external data with Zod.
+
+### Stop and ask before you
+
+- Add, remove or upgrade a dependency in any \`package.json\`.
+- Add an environment variable.
+- Remove or rename a component's prop or export, or change its behaviour in a way that breaks existing usage.
+- Change tooling config.
+- Build anything the task didn't describe.
+- Touch the billing code.
+
+### Never
+
+- Commit \`.env\` files. Only \`.env.example\` is committed, with variable names and no values.
+- Store API keys, tokens or other secrets in plaintext anywhere in the codebase.
+- Use \`@ts-ignore\` or \`@ts-nocheck\`. Use \`@ts-expect-error\` only with a description on the same line saying exactly why. The same applies to \`eslint-disable-next-line <rule> -- <why>\`; never disable a rule for a whole file.
+
+### Definition of Done
+
+Run these checks in this session and read their output before reporting a task done. Never assume a check passes.
+
+1. Capture a baseline before changing anything: \`pnpm run typecheck\`, \`pnpm run test\`.
+2. No new errors against the baseline (zero if the baseline was zero).
+3. No new errors or warnings in the files you changed.
+4. Every new or updated test passes.
+5. No secrets or unnecessary comments introduced.
+6. \`pnpm run build\` exits 0.
+
+Pre-existing issues in files you didn't touch are out of scope: don't fix them unless asked, and don't let them block you.
+
+If a check fails or can't run, don't claim done: report exactly what failed and stop. Keep any longer reply short.
+"
+`;

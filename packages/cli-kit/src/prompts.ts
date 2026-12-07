@@ -1,6 +1,7 @@
 import {
     confirm as _confirm,
     intro as _intro,
+    multiselect as _multiselect,
     select as _select,
     text as _text,
     isCancel,
@@ -59,6 +60,22 @@ export const select = async <Options extends Option<Value>[], Value>({
     return bailIfCancelled(await _select(options));
 };
 
+interface MultiselectOptions<Options extends Option<Value>[], Value> {
+    message: string;
+    options: Options;
+    initialValues?: Value[];
+    required?: boolean;
+}
+
+export const multiselect = async <Options extends Option<Value>[], Value>({
+    withoutTerminal,
+    ...options
+}: MultiselectOptions<Options, Value> & WithoutTerminal): Promise<Value[]> => {
+    ensureTerminal(withoutTerminal);
+
+    return bailIfCancelled(await _multiselect(options));
+};
+
 export const confirm = async ({
     withoutTerminal,
     ...options
@@ -107,6 +124,7 @@ export const promptScope = async (
         if (e instanceof Error && e.name === PROMPT_NEEDS_TERMINAL) {
             log.error(e.message);
         } else {
+            // eslint-disable-next-line no-console -- clack has no logger for an unexpected error object, and the stack is needed
             console.error(e);
         }
 

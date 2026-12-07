@@ -1,9 +1,6 @@
 import { log } from '@clack/prompts';
+import { packageJsonProblemReasons, readPackageJson } from '@jakezneal/cli-kit';
 import config from '../../../config';
-import {
-    packageJsonProblemReasons,
-    readPackageJson,
-} from '../../../package-json';
 import type { FrameworkOption } from '../../../types';
 import { ejectTemplates, generateTemplates } from '../templates';
 import type { FrameworkCoreModule } from '../types';

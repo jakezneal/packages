@@ -5,6 +5,8 @@ This is a monorepo of my most commonly used front-end config and tooling, publis
 ## What's inside?
 
 - 🪄 [Hola](packages/hola/README.md) ([`@jakezneal/hola`](https://www.npmjs.com/package/@jakezneal/hola)) — CLI that scaffolds Vue and React components with spec and Storybook story files
+- 🖌️ [Primer](packages/primer/README.md) ([`@jakezneal/primer`](https://www.npmjs.com/package/@jakezneal/primer)) — CLI and library that prime a codebase with AI agent instructions and skills
+- 🧰 [CLI Kit](packages/cli-kit/README.md) ([`@jakezneal/cli-kit`](https://www.npmjs.com/package/@jakezneal/cli-kit)) — Prompt and `package.json` helpers shared by the CLIs
 - 🅿️ [Prettier Config](packages/prettier-config/README.md) ([`@jakezneal/prettier-config`](https://www.npmjs.com/package/@jakezneal/prettier-config)) — Shared Prettier config
 - ❌ [ESLint Config (Basic)](packages/eslint-config-basic/README.md) ([`@jakezneal/eslint-config-basic`](https://www.npmjs.com/package/@jakezneal/eslint-config-basic)) — Base flat ESLint config for TypeScript projects
 - ❌ [ESLint Config (Vue)](packages/eslint-config-vue/README.md) ([`@jakezneal/eslint-config-vue`](https://www.npmjs.com/package/@jakezneal/eslint-config-vue)) — Flat ESLint config for Vue projects with TypeScript, built on the basic config, with accessibility rules
@@ -15,7 +17,7 @@ Every package needs Node.js 22.13.0 or later.
 
 ## Powered by
 
-- 🧰 [pnpm](https://pnpm.io/workspaces) 12.25.1 — Package manager, with workspaces
+- 🧰 [pnpm](https://pnpm.io/workspaces) 12.26.0 — Package manager, with workspaces
 - 🏎 [Turborepo](https://turborepo.dev) — High-performance build system for monorepos
 - 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown. It builds every package, ESM-only
 - 🦋 [Changesets](https://github.com/changesets/changesets) — Versioning, changelogs and publishing
@@ -26,7 +28,7 @@ Every package needs Node.js 22.13.0 or later.
 You'll need:
 
 - [Node.js](https://nodejs.org) 22.22.2 or later. CI uses the version in `.node-version`.
-- [pnpm](https://pnpm.io/installation) 12.25.1, installed globally. pnpm doesn't switch versions for this repository, and with any other version `pnpm install` and `pnpm -F` fail with `ERR_PNPM_UNSUPPORTED_ENGINE`.
+- [pnpm](https://pnpm.io/installation) 12.26.0, installed globally. pnpm doesn't switch versions for this repository, and with any other version `pnpm install` and `pnpm -F` fail with `ERR_PNPM_UNSUPPORTED_ENGINE`.
 
 Then install the dependencies:
 

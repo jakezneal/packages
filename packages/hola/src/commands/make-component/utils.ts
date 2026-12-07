@@ -1,6 +1,6 @@
+import { isRecord } from '@jakezneal/cli-kit';
 import { relative, resolve } from 'pathe';
 import { camelCase, kebabCase, pascalCase } from 'scule';
-import { isRecord } from '../../package-json';
 import type { TemplateData } from './types';
 
 export const parseStorybookMajor = (range: string): number | undefined => {

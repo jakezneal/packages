@@ -58,3 +58,24 @@ export const readPackageJson = (
 
     return { manifest: parsed };
 };
+
+export const readDependencies = (
+    manifest: Record<string, unknown>,
+): Record<string, unknown> => ({
+    ...(isRecord(manifest.dependencies) ? manifest.dependencies : {}),
+    ...(isRecord(manifest.devDependencies) ? manifest.devDependencies : {}),
+});
+
+export const readPackageVersion = (manifestUrl: URL): string | undefined => {
+    let parsed: unknown;
+
+    try {
+        parsed = JSON.parse(readFileSync(manifestUrl, 'utf-8'));
+    } catch {
+        return undefined;
+    }
+
+    return isRecord(parsed) && typeof parsed.version === 'string'
+        ? parsed.version
+        : undefined;
+};

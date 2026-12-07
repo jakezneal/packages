@@ -32,5 +32,13 @@
             "name": "🧪 Vue Test Utils",
             "path": "packages/vue-test-utils",
         },
+        {
+            "name": "🧰 CLI Kit",
+            "path": "packages/cli-kit",
+        },
+        {
+            "name": "🖌️ Primer",
+            "path": "packages/primer",
+        },
     ],
 }
