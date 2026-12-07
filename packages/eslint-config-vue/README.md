@@ -26,21 +26,20 @@ import vue from '@jakezneal/eslint-config-vue';
 export default [vue];
 ```
 
-To combine it with other configs, install them first. This example uses the basic config and typescript-eslint:
+To combine it with other configs, install them first. This example uses the basic config, which needs `typescript` and `typescript-eslint` as peers:
 
 ```sh
-pnpm add -D @jakezneal/eslint-config-basic typescript-eslint
+pnpm add -D @jakezneal/eslint-config-basic typescript-eslint "typescript@<6.1"
 ```
 
-Then put the Vue config after any config that sets a parser or `indent` for all files:
+Then spread the basic config and put the Vue config after it, and after any config that sets a parser or `indent` for all files. Basic already includes typescript-eslint's recommended rules for TypeScript files:
 
 ```js
 // eslint.config.mjs
 import basic from '@jakezneal/eslint-config-basic';
 import vue from '@jakezneal/eslint-config-vue';
-import tseslint from 'typescript-eslint';
 
-export default [basic, ...tseslint.configs.recommended, vue];
+export default [...basic, vue];
 ```
 
 ## What it covers
@@ -68,7 +67,7 @@ export default [...tseslint.configs.recommended, vue];
 The default export is one config object, not an array. Use it as an element of the config array, and never spread it:
 
 ```js
-export default [basic, vue]; // right
+export default [...basic, vue]; // right
 export default [...vue]; // wrong: TypeError: vue is not iterable
 export default [[vue]]; // wrong: TypeError: Unexpected array.
 ```

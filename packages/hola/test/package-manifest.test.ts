@@ -2,11 +2,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, inject, test } from 'vitest';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function readManifest(): Record<string, unknown> {
+const readManifest = (): Record<string, unknown> => {
     const manifest: unknown = JSON.parse(
         readFileSync(join(inject('holaPackage'), 'package.json'), 'utf-8'),
     );
@@ -16,9 +15,9 @@ function readManifest(): Record<string, unknown> {
     }
 
     return manifest;
-}
+};
 
-function collectStrings(value: unknown): string[] {
+const collectStrings = (value: unknown): string[] => {
     if (typeof value === 'string') {
         return [value];
     }
@@ -28,9 +27,9 @@ function collectStrings(value: unknown): string[] {
     }
 
     return [];
-}
+};
 
-function collectKeys(value: unknown): string[] {
+const collectKeys = (value: unknown): string[] => {
     if (!isRecord(value)) {
         return [];
     }
@@ -39,7 +38,7 @@ function collectKeys(value: unknown): string[] {
         key,
         ...collectKeys(child),
     ]);
-}
+};
 
 const manifest = readManifest();
 const entryPaths = [

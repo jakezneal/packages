@@ -10,7 +10,7 @@ Each package lives in `packages/<name>` with its own `package.json`. Built packa
 
 - `@jakezneal/hola` (`packages/hola`, tsdown): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): combines the basic and Vue ESLint configs.
-- `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint rules.
+- `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint config for TypeScript files only, an array export that includes typescript-eslint's recommended rules plus the enum, `any`, exported return type and `func-style` rules.
 - `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules.
 - `@jakezneal/prettier-config` (`packages/prettier-config`, tsdown): shared Prettier options.
 - `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsdown): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
@@ -40,7 +40,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
 - Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown never builds or publishes them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
-- ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
+- ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic`, which includes `typescript-eslint`, and `@eslint/js` recommended for the root `*.mjs` files. Lint needs that config built, and Turbo does it.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
 
 ### Running Hola from source

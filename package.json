@@ -15,6 +15,7 @@
     },
     "devDependencies": {
         "@changesets/cli": "^3.1.0",
+        "@eslint/js": "^9.39.5",
         "@jakezneal/eslint-config-basic": "workspace:*",
         "@jakezneal/prettier-config": "workspace:*",
         "@types/eslint": "^9.6.1",

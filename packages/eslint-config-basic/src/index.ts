@@ -1,9 +1,15 @@
 import type { Linter } from 'eslint';
 // @ts-expect-error -- eslint-plugin-i ships no type declarations
 import * as pluginImport from 'eslint-plugin-i';
+import tseslint from 'typescript-eslint';
 
-const config: Linter.Config = {
+const typescriptFiles = ['**/*.{ts,tsx,mts,cts}'];
+
+const rules = {
+    name: '@jakezneal/eslint-config-basic/rules',
+    files: typescriptFiles,
     plugins: {
+        '@typescript-eslint': tseslint.plugin,
         import: pluginImport,
     },
     rules: {
@@ -20,6 +26,7 @@ const config: Linter.Config = {
         'dot-location': [1, 'property'],
         'dot-notation': [1],
         'eol-last': [1, 'always'],
+        'func-style': ['error', 'expression'],
         eqeqeq: [1],
         indent: [
             1,
@@ -36,7 +43,7 @@ const config: Linter.Config = {
         'no-cond-assign': [1],
         'no-console': [1],
         'no-debugger': [1],
-        'no-duplicate-imports': [1],
+        'no-duplicate-imports': [1, { allowSeparateTypeImports: true }],
         'no-else-return': [
             1,
             {
@@ -105,6 +112,32 @@ const config: Linter.Config = {
             },
         ],
     },
-};
+} satisfies Linter.Config;
+
+const typescript = {
+    name: '@jakezneal/eslint-config-basic/typescript',
+    files: typescriptFiles,
+    rules: {
+        'no-restricted-syntax': [
+            'error',
+            {
+                selector: 'TSEnumDeclaration',
+                message:
+                    'Use an `as const` object with a derived `<Name>Type` union instead of an enum.',
+            },
+        ],
+        '@typescript-eslint/no-explicit-any': 'error',
+        '@typescript-eslint/explicit-module-boundary-types': 'error',
+    },
+} satisfies Linter.Config;
+
+const config: Linter.Config[] = [
+    rules,
+    ...tseslint.configs.recommended.map((recommended): Linter.Config => ({
+        ...recommended,
+        files: typescriptFiles,
+    })),
+    typescript,
+];
 
 export default config;

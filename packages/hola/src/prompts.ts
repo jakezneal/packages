@@ -28,18 +28,18 @@ export const PROMPT_NEEDS_TERMINAL = 'PROMPT_NEEDS_TERMINAL';
 
 type WithoutTerminal = { withoutTerminal: string };
 
-function ensureTerminal(withoutTerminal: string) {
+const ensureTerminal = (withoutTerminal: string) => {
     if (!process.stdin.isTTY) {
         const error = new Error(withoutTerminal);
         error.name = PROMPT_NEEDS_TERMINAL;
 
         throw error;
     }
-}
+};
 
-function bailIfCancelled<Value>(
+const bailIfCancelled = <Value>(
     promptResponse: typeof CANCEL_SYMBOL | Value,
-): Value {
+): Value => {
     if (isCancel(promptResponse)) {
         const error = new Error();
         error.name = PROMPT_CANCELLED;
@@ -48,48 +48,46 @@ function bailIfCancelled<Value>(
     }
 
     return promptResponse;
-}
+};
 
-export async function select<Options extends Option<Value>[], Value>({
+export const select = async <Options extends Option<Value>[], Value>({
     withoutTerminal,
     ...options
-}: SelectOptions<Options, Value> & WithoutTerminal): Promise<Value> {
+}: SelectOptions<Options, Value> & WithoutTerminal): Promise<Value> => {
     ensureTerminal(withoutTerminal);
 
     return bailIfCancelled(await _select(options));
-}
+};
 
-export async function confirm({
+export const confirm = async ({
     withoutTerminal,
     ...options
-}: ConfirmOptions & WithoutTerminal): Promise<boolean> {
+}: ConfirmOptions & WithoutTerminal): Promise<boolean> => {
     ensureTerminal(withoutTerminal);
 
     return bailIfCancelled(await _confirm(options));
-}
+};
 
-export async function text({
+export const text = async ({
     withoutTerminal,
     ...options
-}: TextOptions & WithoutTerminal): Promise<string | undefined> {
+}: TextOptions & WithoutTerminal): Promise<string | undefined> => {
     ensureTerminal(withoutTerminal);
 
     const answer = bailIfCancelled(await _text(options));
 
     // clack 1 resolves an empty string when nothing was typed; keep empty optional answers out of the config
     return answer === '' ? undefined : answer;
-}
+};
 
-function intro(value: string) {
-    return _intro(`✨ ${value}`);
-}
+const intro = (value: string) => _intro(`✨ ${value}`);
 
-export async function promptScope(
+export const promptScope = async (
     run: (payload: {
         intro: typeof intro;
         outro: typeof outro;
     }) => Promise<void>,
-): Promise<boolean> {
+): Promise<boolean> => {
     try {
         await run({
             intro,
@@ -114,4 +112,4 @@ export async function promptScope(
 
         return false;
     }
-}
+};

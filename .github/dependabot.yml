@@ -32,6 +32,9 @@ updates:
           # ESLint 10 waits for T-20
           - dependency-name: 'eslint'
             update-types: ['version-update:semver-major']
+          # @eslint/js follows ESLint, so it waits for T-20 too
+          - dependency-name: '@eslint/js'
+            update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions
       directory: '/'

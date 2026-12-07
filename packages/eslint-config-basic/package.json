@@ -1,12 +1,14 @@
 {
     "name": "@jakezneal/eslint-config-basic",
     "version": "0.1.1",
-    "description": "Base flat ESLint config",
+    "description": "Base flat ESLint config for TypeScript projects",
     "keywords": [
         "eslint",
         "eslint-config",
         "eslintconfig",
-        "flat-config"
+        "flat-config",
+        "typescript",
+        "typescript-eslint"
     ],
     "license": "MIT",
     "homepage": "https://github.com/jakezneal/packages/tree/main/packages/eslint-config-basic#readme",
@@ -52,10 +54,13 @@
         "prettier": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
+        "typescript-eslint": "^8.74.0",
         "vitest": "catalog:"
     },
     "peerDependencies": {
-        "eslint": "^9.30.1"
+        "eslint": "^9.30.1",
+        "typescript": ">=4.8.4 <6.1.0",
+        "typescript-eslint": "^8.74.0"
     },
     "dependencies": {
         "eslint-plugin-i": "^2.29.1"

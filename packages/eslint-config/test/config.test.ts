@@ -23,6 +23,15 @@ describe('eslint-config', () => {
         ).toEqual([]);
     });
 
+    test('lints a clean TypeScript file with no messages', async () => {
+        expect(
+            await lint(
+                "export const greeting: string = 'hello';\n",
+                'clean.ts',
+            ),
+        ).toEqual([]);
+    });
+
     test('lints a clean Vue component with no messages', async () => {
         const component = `<template>
     <p :id="id">{{ id }}</p>
