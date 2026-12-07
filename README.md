@@ -17,8 +17,7 @@ Every package needs Node.js 22.13.0 or later.
 
 - 🧰 [pnpm](https://pnpm.io/workspaces) 12.25.1 — Package manager, with workspaces
 - 🏎 [Turborepo](https://turborepo.dev) — High-performance build system for monorepos
-- 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown. It builds the ESM-only config and utility packages
-- 🛠 [unbuild](https://github.com/unjs/unbuild) — Rollup-based build tool, which builds Hola
+- 🛠 [tsdown](https://tsdown.dev) — Library bundler powered by Rolldown. It builds every package, ESM-only
 - 🦋 [Changesets](https://github.com/changesets/changesets) — Versioning, changelogs and publishing
 - 👷 [GitHub Actions](https://docs.github.com/en/actions) — CI on pull requests and pushes to `main`, and the release workflow
 

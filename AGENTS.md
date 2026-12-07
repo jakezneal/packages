@@ -8,7 +8,7 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 
 Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
-- `@jakezneal/hola` (`packages/hola`, built with unbuild through `build.config.ts`): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
+- `@jakezneal/hola` (`packages/hola`, tsdown): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): combines the basic and Vue ESLint configs.
 - `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint rules.
 - `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules.
@@ -38,7 +38,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - Node `>=22.22.2` to develop: tsdown needs 22.18, and jsdom 31 and @vue/test-utils 2.6 (through nopt 10) need 22.22.2. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
 - `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
-- Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown and unbuild never build or publish them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
+- Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown never builds or publishes them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
 - ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic` with `typescript-eslint`. Lint needs that config built, and Turbo does it.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
@@ -87,7 +87,7 @@ Hola's tests build Hola from source into a temporary directory once per run (abo
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
     - any package's `tsconfig.json` or `vitest.config.ts`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
-    - `packages/hola/build.config.ts` and the tsdown flags in the `build` scripts
+    - the tsdown flags in the `build` scripts
     - `.changeset/config.json`
     - `.github/workflows/*` and `.github/dependabot.yml`
 - Build anything the task didn't describe.

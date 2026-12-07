@@ -3,7 +3,6 @@
 import { defineCommand, runMain } from 'citty';
 import { readFileSync } from 'fs';
 
-// A JSON import would make unbuild emit the build into dist/src
 const holaPackage: unknown = JSON.parse(
     readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
 );

@@ -3,6 +3,7 @@ import {
     cpSync,
     mkdirSync,
     mkdtempSync,
+    readFileSync,
     realpathSync,
     rmSync,
     symlinkSync,
@@ -73,15 +74,44 @@ export default function setup(project: TestProject): () => void {
 
         symlinkSync(join(packageRoot, 'node_modules'), mirrorModules, 'dir');
 
-        const unbuildCli = join(
-            dirname(createRequire(import.meta.url).resolve('unbuild')),
-            'cli.mjs',
+        const manifest: unknown = JSON.parse(
+            readFileSync(join(mirror, 'package.json'), 'utf-8'),
         );
+        const buildScript =
+            typeof manifest === 'object' &&
+            manifest !== null &&
+            'scripts' in manifest &&
+            typeof manifest.scripts === 'object' &&
+            manifest.scripts !== null &&
+            'build' in manifest.scripts &&
+            typeof manifest.scripts.build === 'string'
+                ? manifest.scripts.build
+                : undefined;
+        const [command, ...buildArguments] =
+            buildScript?.trim().split(/\s+/) ?? [];
 
-        const build = spawnSync(process.execPath, [unbuildCli], {
-            cwd: mirror,
-            encoding: 'utf8',
-        });
+        if (command !== 'tsdown') {
+            throw new Error(
+                `Hola's build script must start with tsdown, got: ${buildScript}`,
+            );
+        }
+
+        if (/["'`&|;$<>]/.test(buildScript ?? '')) {
+            throw new Error(
+                `Hola's build script must be plain space-separated tsdown flags, with no quotes or shell operators, got: ${buildScript}`,
+            );
+        }
+
+        const tsdownCli = createRequire(import.meta.url).resolve('tsdown/run');
+
+        const build = spawnSync(
+            process.execPath,
+            [tsdownCli, ...buildArguments],
+            {
+                cwd: mirror,
+                encoding: 'utf8',
+            },
+        );
 
         if (build.status !== 0) {
             throw new Error(
