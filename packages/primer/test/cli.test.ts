@@ -101,7 +101,19 @@ describe('--help and --version', () => {
     });
 
     test("prints Primer's own version, not the project's", () => {
-        expect(run(fixtureProject(), '--version').output.trim()).toBe('0.1.0');
+        const manifest: unknown = JSON.parse(
+            readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
+        );
+        const version =
+            typeof manifest === 'object' &&
+            manifest !== null &&
+            'version' in manifest
+                ? manifest.version
+                : undefined;
+
+        expect(version).toEqual(expect.any(String));
+        expect(version).not.toBe('9.9.9');
+        expect(run(fixtureProject(), '--version').output.trim()).toBe(version);
     });
 });
 
