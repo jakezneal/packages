@@ -1,6 +1,6 @@
 {
     "name": "@jakezneal/primer",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "CLI and library that prime a codebase with AI agent instructions and skills",
     "keywords": [
         "cli",
