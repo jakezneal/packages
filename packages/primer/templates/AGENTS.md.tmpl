@@ -2,19 +2,75 @@
 
 {{name}} is {{description}}: {{techStack}}. These rules apply to every change, by people and AI agents alike. `README.md` has the details.
 
+{{#if codebase}}
+### Codebase
+
+{{#if purpose}}
+{{purpose}}
+
+{{/if}}
+{{#if layout}}
+Layout:
+
+{{layout}}
+
+{{/if}}
+{{#if commands}}
+Commands:
+
+{{commands}}
+
+{{/if}}
+{{/if}}
 ### Essentials
 
+- If the task is unclear, ask. Don't guess and carry on.
+- Reuse before creating: look for an existing function, type, component or module that does the job, and extend it when the concept belongs there.
+{{#if hola}}
+- Scaffold new components with Hola, never by hand: `{{holaCommand}} <path>/<Name> --skip-confirmation`.
+{{/if}}
+{{#if typescript}}
 - Enums are `as const` objects with a derived `<Name>Type` union. Never the `enum` keyword.
-- Exported functions, components included, declare their return type. Prefer `satisfies` to annotations and type assertions.
+- No `any`: use `unknown` and narrow with type guards. Exported functions, components included, declare their return type. Prefer `satisfies` to annotations and type assertions.
+{{/if}}
+{{#if zod}}
+- Validate external data (fetch responses, URL params, storage, messages) with Zod.
+{{/if}}
+{{#if go}}
+- Handle every error: wrap it with context (`fmt.Errorf("load config: %w", err)`) and inspect it with `errors.Is` or `errors.As`, never by its message.
+{{/if}}
+{{#if terraform}}
+- Run `terraform validate` in every root module the change affects, after `terraform init -backend=false` if the module isn't initialised.
+{{/if}}
+{{#if changesets}}
+- A change to what a published package ships (its source, exports, dependencies or output) needs a changeset. Add `.changeset/<kebab-case-name>.md` by hand with the package names, a proposed bump type and a one-line summary.
+{{/if}}
+{{#if writingStyle}}
+- Writing style for documentation, comments and commit messages: {{writingStyle}}
+{{/if}}
 - Comments only when absolutely necessary: to explain a non-obvious why (a workaround, an upstream bug, a browser quirk, a constraint the code can't express). Never restate what the code does, leave commented-out code, or narrate changes ("added", "now uses"). Keep existing comments that explain a why.
 {{projectEssentials}}
 
 ### Stop and ask before you
 
-- Add, remove or upgrade a dependency in any `package.json`.
+- Add, remove or upgrade a dependency{{dependencyFiles}}.
 - Add an environment variable.
+{{#if components}}
 - Remove or rename a component's prop or export, or change its behaviour in a way that breaks existing usage.
-- Change tooling config.
+{{/if}}
+{{#if migrations}}
+- Change the database schema in a way that drops or renames a column or table.
+{{/if}}
+{{#if auth}}
+- Change the auth mechanism: how users sign in, or how sessions and tokens are issued and checked.
+{{/if}}
+{{#if go}}
+- Change the Go version in `go.mod`.
+{{/if}}
+{{#if terraform}}
+- Add a provider, module source or environment the project doesn't have yet, or change a provider or Terraform version constraint.
+{{/if}}
+- Change tooling config{{toolingConfig}}.
 - Build anything the task didn't describe.
 {{extraStopRules}}
 
@@ -22,8 +78,34 @@
 
 - Commit `.env` files. Only `.env.example` is committed, with variable names and no values.
 - Store API keys, tokens or other secrets in plaintext anywhere in the codebase.
+{{#if typescript}}
 - Use `@ts-ignore` or `@ts-nocheck`. Use `@ts-expect-error` only with a description on the same line saying exactly why. The same applies to `eslint-disable-next-line <rule> -- <why>`; never disable a rule for a whole file.
+{{/if}}
+{{#if !typescript}}
+- Silence a compiler or linter error for a whole file, or without a reason on the same line saying exactly why.
+{{/if}}
+{{#if go}}
+- Discard an error (`_ = f()` or an unchecked call) without a comment saying exactly why.
+{{/if}}
+{{#if migrations}}
+- Delete a migration, or edit one that has already been applied. Add a new migration instead.
+{{/if}}
+{{#if terraform}}
+- Commit `.tfvars` files, Terraform state (`*.tfstate`) or the `.terraform/` folder.
+- Run `terraform apply`, `terraform destroy` or `terraform import`, or change Terraform state (`terraform state mv`, `rm` or `push`).
+{{/if}}
+{{#if changesets}}
+- Version or publish anything: don't run `changeset version` or `changeset publish`, and don't edit `version` fields or `CHANGELOG.md` files by hand.
+{{/if}}
 
+{{#if commits}}
+### Commits
+
+Commit only when asked.
+
+{{commits}}
+
+{{/if}}
 ### Definition of Done
 
 Run these checks in this session and read their output before reporting a task done. Never assume a check passes.
@@ -31,10 +113,12 @@ Run these checks in this session and read their output before reporting a task d
 1. Capture a baseline before changing anything: {{baselineCommands}}.
 2. No new errors against the baseline (zero if the baseline was zero).
 3. No new errors or warnings in the files you changed.
-4. Every new or updated test passes.
-5. No secrets or unnecessary comments introduced.
+4. New code has tests, and changed code has new or updated tests that cover the change. Every new or updated test passes.
+5. It works end to end: use the change the way it will be used, without touching shared or production systems, and check the result.
+6. No secrets or unnecessary comments introduced.
 {{dodCommands}}
+{{extraDoneChecks}}
 
 Pre-existing issues in files you didn't touch are out of scope: don't fix them unless asked, and don't let them block you.
 
-If a check fails or can't run, don't claim done: report exactly what failed and stop. Keep any longer reply short.
+When every applicable check is satisfied, reply with `Done.` and one line of evidence. If a check fails or can't run, don't claim done: report exactly what failed and stop. Keep any longer reply short.

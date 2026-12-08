@@ -119,11 +119,21 @@ export const promptForContext = async ({
     return {
         name,
         description,
+        ...(initial.purpose !== undefined && { purpose: initial.purpose }),
+        ...(initial.writingStyle !== undefined && {
+            writingStyle: initial.writingStyle,
+        }),
         techStack,
+        ruleSets: initial.ruleSets,
+        layout: initial.layout,
+        commands: initial.commands,
         projectEssentials,
         extraStopRules,
+        toolingConfig: initial.toolingConfig,
         baselineCommands: initial.baselineCommands,
         dodCommands,
+        extraDoneChecks: initial.extraDoneChecks,
+        commits: initial.commits,
         skills,
     };
 };

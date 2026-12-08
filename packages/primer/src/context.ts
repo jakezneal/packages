@@ -1,16 +1,31 @@
 import { isRecord } from '@jakezneal/cli-kit';
-import type { DetectedContext, PrimerContext } from './types';
+import {
+    RuleSet,
+    type DetectedContext,
+    type PrimerContext,
+    type RuleSetType,
+} from './types';
 
-const textKeys = ['name', 'description'] as const;
+const textKeys = ['name', 'description', 'purpose', 'writingStyle'] as const;
 
 const listKeys = [
     'techStack',
+    'layout',
+    'commands',
     'projectEssentials',
     'extraStopRules',
+    'toolingConfig',
     'baselineCommands',
     'dodCommands',
+    'extraDoneChecks',
+    'commits',
     'skills',
 ] as const;
+
+const ruleSetIds = Object.values<string>(RuleSet);
+
+const isRuleSet = (value: string): value is RuleSetType =>
+    ruleSetIds.includes(value);
 
 export const skillNamePattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -55,7 +70,31 @@ export const parsePrimerContext = (value: unknown): Partial<PrimerContext> => {
     const parsed: Partial<PrimerContext> = {};
 
     for (const [key, entry] of Object.entries(value)) {
-        if (isTextKey(key)) {
+        if (key === 'ruleSets') {
+            if (!Array.isArray(entry)) {
+                problems.push('"ruleSets" must be an array of strings');
+
+                continue;
+            }
+
+            const items: RuleSetType[] = [];
+
+            entry.forEach((item: unknown, index) => {
+                const result = parseText(`"ruleSets" item ${index + 1}`, item);
+
+                if ('problem' in result) {
+                    problems.push(result.problem);
+                } else if (!isRuleSet(result.text)) {
+                    problems.push(
+                        `"ruleSets" item ${index + 1} is not a known rule set (${ruleSetIds.join(', ')})`,
+                    );
+                } else {
+                    items.push(result.text);
+                }
+            });
+
+            parsed.ruleSets = items;
+        } else if (isTextKey(key)) {
             const result = parseText(`"${key}"`, entry);
 
             if ('problem' in result) {
@@ -112,10 +151,16 @@ export const mergeContext = (
     const merged: MergedContext = {
         name: detected.name,
         techStack: detected.techStack,
-        projectEssentials: detected.projectEssentials,
+        ruleSets: detected.ruleSets,
+        layout: [],
+        commands: [],
+        projectEssentials: [],
         extraStopRules: [],
+        toolingConfig: detected.toolingConfig,
         baselineCommands: detected.baselineCommands,
         dodCommands: detected.dodCommands,
+        extraDoneChecks: [],
+        commits: [],
         skills: [],
     };
 

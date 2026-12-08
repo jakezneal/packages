@@ -165,6 +165,11 @@ describe('--yes', () => {
             '{"skills":["Bad_Name"]}',
             'not a valid skill name',
         ],
+        [
+            'an unknown rule set',
+            '{"ruleSets":["rust"]}',
+            '"ruleSets" item 1 is not a known rule set',
+        ],
     ])('rejects %s and writes nothing', (_label, context, problem) => {
         const cwd = fixtureProject();
 
@@ -227,6 +232,39 @@ describe('--yes', () => {
 
         expect(status).toBe(0);
         expect(existsSync(join(cwd, 'gone.md'))).toBe(false);
+    });
+});
+
+describe('stacks', () => {
+    test('writes Go rules for a go.mod-only folder without --stack', () => {
+        const cwd = mkdtempSync(join(tmpdir(), 'primer-test-'));
+
+        roots.push(cwd);
+        writeFileSync(join(cwd, 'go.mod'), 'module example.com/api\n');
+
+        const { status } = run(cwd, '--yes', '--description', 'a Go API');
+        const agents = readFileSync(join(cwd, 'AGENTS.md'), 'utf-8');
+
+        expect(status).toBe(0);
+        expect(agents).toContain('a Go API: Go.');
+        expect(agents).toContain(
+            'baseline before changing anything: `go build ./...`, `go vet ./...`, `go test ./...`.',
+        );
+        expect(agents).not.toContain('as const');
+        expect(agents).not.toContain('type check, lint and test commands');
+    });
+
+    test('an unknown rule set writes nothing', () => {
+        const cwd = fixtureProject();
+
+        run(
+            cwd,
+            '--yes',
+            '--context',
+            '{"description":"x","ruleSets":["nope"]}',
+        );
+
+        expect(filesIn(cwd)).toEqual([]);
     });
 });
 
