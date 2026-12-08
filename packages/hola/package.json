@@ -44,7 +44,7 @@
         "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
         "format": "prettier --write \"**/*.{ts,md,json}\"",
         "typecheck": "tsc --noEmit",
-        "lint": "eslint . --max-warnings 0",
+        "lint": "oxlint --deny-warnings",
         "test": "vitest run",
         "prepack": "pnpm build",
         "play": "jiti ./src/index.ts",

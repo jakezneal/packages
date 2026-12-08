@@ -5,7 +5,7 @@
         "build": "turbo build",
         "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/make-package/tsconfig.json",
         "test": "turbo run test",
-        "lint": "turbo run lint && eslint scripts eslint.config.mjs .prettierrc.mjs --max-warnings 0",
+        "lint": "turbo run lint && oxlint --deny-warnings scripts oxlint.config.ts .prettierrc.mjs",
         "check": "turbo run build --filter=@jakezneal/prettier-config && prettier --check . && pnpm run lint",
         "format": "NODE_OPTIONS=\"--experimental-strip-types\" prettier --write \"**/*.{ts,tsx,md,json}\"",
         "changeset": "changeset",
@@ -15,22 +15,20 @@
     },
     "devDependencies": {
         "@changesets/cli": "^3.1.0",
-        "@eslint/js": "^9.39.5",
-        "@jakezneal/eslint-config-basic": "workspace:*",
+        "@jakezneal/oxlint-config": "workspace:*",
         "@jakezneal/prettier-config": "workspace:*",
-        "@types/eslint": "^9.6.1",
         "@types/node": "catalog:",
-        "eslint": "catalog:",
         "jiti": "catalog:",
+        "oxlint": "catalog:",
         "prettier": "catalog:",
         "prettier-plugin-organize-imports": "^4.3.0",
         "turbo": "^2.11.13",
-        "typescript": "catalog:",
-        "typescript-eslint": "^8.74.0"
+        "typescript": "catalog:"
     },
     "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": ">=22.22.2",
         "pnpm": "12.26.0"
-    }
+    },
+    "type": "module"
 }

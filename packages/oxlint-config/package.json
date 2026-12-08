@@ -1,0 +1,66 @@
+{
+    "name": "@jakezneal/oxlint-config",
+    "version": "0.1.0",
+    "description": "Shared oxlint config for TypeScript projects",
+    "keywords": [
+        "oxlint",
+        "oxlint-config",
+        "typescript"
+    ],
+    "license": "MIT",
+    "homepage": "https://github.com/jakezneal/packages/tree/main/packages/oxlint-config#readme",
+    "bugs": "https://github.com/jakezneal/packages/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/packages.git",
+        "directory": "packages/oxlint-config"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.mts",
+            "default": "./dist/index.mjs"
+        },
+        "./plugin": {
+            "types": "./dist/plugin.d.mts",
+            "default": "./dist/plugin.mjs"
+        }
+    },
+    "main": "./dist/index.mjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts",
+    "files": [
+        "./dist",
+        "CHANGELOG.md"
+    ],
+    "engines": {
+        "node": ">=22.13.0"
+    },
+    "scripts": {
+        "build": "tsdown src/index.ts src/plugin.ts --dts",
+        "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+        "format": "prettier --write \"**/*.{ts,md,json}\"",
+        "typecheck": "tsc --noEmit",
+        "lint": "oxlint --deny-warnings",
+        "prepack": "pnpm build",
+        "test": "vitest run"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "private": true,
+    "peerDependencies": {
+        "oxlint": "~1.97.0"
+    },
+    "dependencies": {
+        "@oxlint/plugins": "~1.97.0"
+    }
+}

@@ -11,6 +11,7 @@ This is a monorepo of my most commonly used front-end config and tooling, publis
 - ❌ [ESLint Config (Basic)](packages/eslint-config-basic/README.md) ([`@jakezneal/eslint-config-basic`](https://www.npmjs.com/package/@jakezneal/eslint-config-basic)) — Base flat ESLint config for TypeScript projects
 - ❌ [ESLint Config (Vue)](packages/eslint-config-vue/README.md) ([`@jakezneal/eslint-config-vue`](https://www.npmjs.com/package/@jakezneal/eslint-config-vue)) — Flat ESLint config for Vue projects with TypeScript, built on the basic config, with accessibility rules
 - ❌ [ESLint Config](packages/eslint-config/README.md) ([`@jakezneal/eslint-config`](https://www.npmjs.com/package/@jakezneal/eslint-config)) — Re-exports the Vue ESLint config
+- 🐂 [Oxlint Config](packages/oxlint-config/README.md) — Shared oxlint config for TypeScript projects (private, not published yet)
 - 🧪 [Vue Test Utils](packages/vue-test-utils/README.md) ([`@jakezneal/vue-test-utils`](https://www.npmjs.com/package/@jakezneal/vue-test-utils)) — Helpers for setting up Vue Test Utils and finding elements by test ID
 
 Every package needs Node.js 22.13.0 or later.
@@ -42,7 +43,7 @@ pnpm install --frozen-lockfile
 | -------------------- | -------------------------------------------------------------------------------- |
 | `pnpm run build`     | Builds every package with Turborepo, in dependency order                         |
 | `pnpm run typecheck` | Type-checks every package and the package generator                              |
-| `pnpm run check`     | Checks formatting with Prettier, then lints with ESLint and fails on any warning |
+| `pnpm run check`     | Checks formatting with Prettier, then lints with oxlint and fails on any warning |
 | `pnpm run test`      | Runs every package's Vitest tests with Turborepo                                 |
 
 [CI](.github/workflows/ci.yml) runs the same install, build, type check, check and tests on pull requests and pushes to `main`, and before every release. It also checks that `pnpm-lock.yaml` is a single YAML document, and that Hola runs from source.

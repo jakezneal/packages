@@ -14,6 +14,7 @@ Each package lives in `packages/<name>` with its own `package.json`. Built packa
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): re-exports the Vue ESLint config until it is archived.
 - `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint config for TypeScript files only, an array export that includes typescript-eslint's recommended rules plus the enum, `any`, exported return type and `func-style` rules.
 - `@jakezneal/eslint-config-vue` (`packages/eslint-config-vue`, tsdown): Vue and accessibility ESLint rules built on the basic config, TypeScript only, an array export.
+- `@jakezneal/oxlint-config` (`packages/oxlint-config`, tsdown, private and not published yet): shared oxlint config for TypeScript files, with `.` and `./plugin` exports. It carries the rules from `eslint-config-basic` that oxlint has, plus `jakezneal/no-enum` from its own JS plugin.
 - `@jakezneal/prettier-config` (`packages/prettier-config`, tsdown): shared Prettier options.
 - `@jakezneal/vue-test-utils` (`packages/vue-test-utils`, tsdown): Vue Test Utils helpers, with `directives/*` and `wrapper-plugins/*` subpath exports.
 
@@ -28,9 +29,10 @@ packages/
     src/                     cli.ts is the bin, index.ts the library entry, templates.ts must stay directly in src/
     templates/               AGENTS.md.tmpl and CLAUDE.md.tmpl, plus skills/<name>/SKILL.md (copied byte for byte)
     test/fixtures/           fixture templates and skills for the tests
-  cli-kit/  eslint-config*/  prettier-config/  vue-test-utils/
+  cli-kit/  eslint-config*/  oxlint-config/  prettier-config/  vue-test-utils/
   <name>/test/               Vitest tests, outside `src/` so they are never built or published
 tsconfig.base.json           shared compiler options, extended by every tsconfig
+oxlint.config.ts             root lint config, extends the built @jakezneal/oxlint-config
 scripts/make-package/        generator behind `pnpm run make:package`
 .changeset/                  Changesets config and pending changesets
 .github/                     CI and release workflows and Dependabot config
@@ -41,13 +43,13 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - pnpm workspaces. pnpm 12.26.0 is pinned in `packageManager` and `engines.pnpm`, and both GitHub workflows (`ci.yml` and `release.yml`) use it too. pnpm does not switch versions automatically (`pmOnFail: ignore` in `pnpm-workspace.yaml`), which keeps `pnpm-lock.yaml` a single document so Dependabot alerts keep working. Install the pinned version globally. On any other version, `pnpm install` and filtered or recursive commands (`pnpm -F …`, `pnpm -r …`) fail with `ERR_PNPM_UNSUPPORTED_ENGINE`, while root `pnpm run …` and `pnpm exec …` still work.
 - `pnpm-workspace.yaml` grants tsdown's skill (`permissions.tsdown.skills`) and lists the folders pnpm links skills into (`skills.dirs`: `.agent`, `.agents`, `.claude` and `.github`, each under `skills`). Those folders hold symlinks into `node_modules`, so tools that write skills must never write through them.
 - Dependency build scripts are blocked: `pnpm-workspace.yaml` has no `allowBuilds` entries, and no dependency needs a build script.
-- Shared devDependencies (`@types/node`, `eslint`, `jiti`, `prettier`, `tsdown`, `typescript` and `vitest`) take their range from the `catalog` in `pnpm-workspace.yaml`. The packages and the `make:package` stub list them as `catalog:`, and `pnpm pack` writes the real range into the tarball. Peer ranges stay literal.
+- Shared devDependencies (`@types/node`, `eslint`, `jiti`, `oxlint`, `prettier`, `tsdown`, `typescript` and `vitest`) take their range from the `catalog` in `pnpm-workspace.yaml`. The packages and the `make:package` stub list them as `catalog:`, and `pnpm pack` writes the real range into the tarball. Peer ranges stay literal.
 - Node `>=22.22.2` to develop: tsdown needs 22.18, and jsdom 31 and @vue/test-utils 2.6 (through nopt 10) need 22.22.2. Published packages declare `>=22.13.0`. `.node-version` sets Node 26, which both workflows read.
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
-- `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/eslint-config-basic`, so the ESLint configs build in dependency order.
+- `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/oxlint-config`, which the root `oxlint.config.ts` imports.
 - Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown never builds or publishes them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
 - Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
-- ESLint uses the root `eslint.config.mjs`, which applies `@jakezneal/eslint-config-basic`, which includes `typescript-eslint`, and `@eslint/js` recommended for the root `*.mjs` files. Lint needs that config built, and Turbo does it.
+- oxlint lints the repository. The root `oxlint.config.ts` extends the built `@jakezneal/oxlint-config`, and each package's `lint` script is `oxlint --deny-warnings`, which finds that config by walking up from the package folder. The root `lint` script also lints `scripts`, `oxlint.config.ts` and `.prettierrc.mjs`. The config ignores `dist`, turns `import/extensions` off and turns `no-console` off for `packages/hola/src/**` and `scripts/**`. The root `package.json` has `"type": "module"` so Node loads `oxlint.config.ts` without a warning. There are no type-aware rules, so `dot-notation` is not checked. `eslint-disable-next-line` comments are honoured. The `eslint-config-*` packages still use ESLint, but only in their own tests.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
 
 ### Running Hola from source
@@ -100,7 +102,7 @@ Hola's tests build Hola from source into a temporary directory once per run (abo
 - Add, remove or upgrade a dependency in any `package.json` (root, `packages/*` or `scripts/make-package/stubs/`) or a `catalog` entry in `pnpm-workspace.yaml`, or change `pnpm-lock.yaml` or the root `packageManager` or `engines` fields.
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
-    - `.prettierrc.mjs`, `.prettierignore`, `eslint.config.mjs`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
+    - `.prettierrc.mjs`, `.prettierignore`, `oxlint.config.ts`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
     - any package's `tsconfig.json` or `vitest.config.ts`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
     - the tsdown flags in the `build` scripts
     - `.changeset/config.json`
@@ -172,7 +174,7 @@ Run these checks in this session and read their output before reporting a task d
 1. Capture a baseline before changing anything: `pnpm install --frozen-lockfile` (it must not modify `pnpm-lock.yaml` or any `package.json`), `pnpm run build`, `pnpm run typecheck`, `pnpm run check` and `pnpm run test`. Note the results.
 2. `pnpm run build` exits 0.
 3. `pnpm run typecheck` has no new errors against the baseline (none, if the baseline was clean).
-4. `pnpm run check` exits 0. It runs a read-only Prettier check across the repo, then lint with zero warnings allowed.
+4. `pnpm run check` exits 0. It runs a read-only Prettier check across the repo, then oxlint with zero warnings allowed.
     - Fix formatting with `pnpm exec prettier --write --ignore-unknown <files>`. Never use `pnpm run format`, which rewrites unrelated files.
 5. If you changed Hola, `pnpm -F @jakezneal/hola run play -- --help` exits 0 and prints Hola's usage. If you changed Primer, do the same with `@jakezneal/primer`. This needs the pinned pnpm version.
 6. No `any`, secrets or unnecessary comments introduced. A changeset is added when one is needed. Nothing is versioned or published.

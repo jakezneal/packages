@@ -40,5 +40,9 @@
             "name": "🖌️ Primer",
             "path": "packages/primer",
         },
+        {
+            "name": "🐂 Oxlint Config",
+            "path": "packages/oxlint-config",
+        },
     ],
 }
