@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
@@ -39,5 +41,13 @@ describe('loadTemplates', () => {
                 (t) => t.fileName === 'CLAUDE.md',
             )?.source,
         ).toBe('@AGENTS.md\n');
+    });
+
+    test('keeps the fixture templates equal to the bundled ones', () => {
+        for (const name of ['AGENTS.md.tmpl', 'CLAUDE.md.tmpl']) {
+            expect(readFileSync(join(fixtures, name), 'utf-8')).toBe(
+                readFileSync(join(bundledTemplatesDir(), name), 'utf-8'),
+            );
+        }
     });
 });

@@ -10,7 +10,10 @@ const detected = {
     name: 'detected-app',
     packageManager: 'pnpm',
     techStack: ['TypeScript'],
-    projectEssentials: ['Detected essential.'],
+    ruleSets: ['typescript'],
+    toolingConfig: ['tsconfig.json'],
+    dependencyFiles: ['package.json'],
+    holaCommand: 'pnpm exec hola make:component',
     baselineCommands: ['pnpm run test'],
     dodCommands: ['pnpm run build'],
 } satisfies DetectedContext;
@@ -34,11 +37,19 @@ describe('parsePrimerContext', () => {
         const context = {
             name: 'app',
             description: 'a thing',
+            purpose: 'Does a thing.',
+            writingStyle: 'British English.',
             techStack: ['Vue'],
+            ruleSets: ['typescript', 'go'],
+            layout: ['src/'],
+            commands: ['make run'],
             projectEssentials: ['One.'],
             extraStopRules: ['Two.'],
+            toolingConfig: ['tsconfig.json'],
             baselineCommands: ['npm run test'],
             dodCommands: ['npm run build'],
+            extraDoneChecks: ['It works.'],
+            commits: ['Past tense.'],
             skills: ['example-skill'],
         };
 
@@ -91,6 +102,32 @@ describe('parsePrimerContext', () => {
         },
     );
 
+    test.each([
+        ['a non-string purpose', { purpose: 1 }],
+        ['a multi-line purpose', { purpose: 'a\nb' }],
+        ['an empty writingStyle', { writingStyle: '' }],
+        ['a string layout', { layout: 'src/' }],
+        ['an empty commands item', { commands: [''] }],
+        ['a multi-line commits item', { commits: ['a\nb'] }],
+        ['an empty extraDoneChecks item', { extraDoneChecks: [' '] }],
+        ['a string toolingConfig', { toolingConfig: 'x' }],
+        ['a string ruleSets', { ruleSets: 'go' }],
+    ])('rejects %s', (_label, value) => {
+        expect(problemsOf(value)).toHaveLength(1);
+    });
+
+    test('names an unknown rule set item', () => {
+        expect(problemsOf({ ruleSets: ['go', 'rust'] })).toEqual([
+            '"ruleSets" item 2 is not a known rule set (typescript, components, zod, go, terraform, migrations, auth, hola, changesets)',
+        ]);
+    });
+
+    test('accepts an empty ruleSets', () => {
+        expect(parsePrimerContext({ ruleSets: [] })).toEqual({
+            ruleSets: [],
+        });
+    });
+
     test('reports every problem together', () => {
         expect(problemsOf({ nope: 1, name: 2 })).toHaveLength(2);
     });
@@ -102,10 +139,16 @@ describe('resolveContext', () => {
             name: 'detected-app',
             description: 'a thing',
             techStack: ['TypeScript'],
-            projectEssentials: ['Detected essential.'],
+            ruleSets: ['typescript'],
+            layout: [],
+            commands: [],
+            projectEssentials: [],
             extraStopRules: [],
+            toolingConfig: ['tsconfig.json'],
             baselineCommands: ['pnpm run test'],
             dodCommands: ['pnpm run build'],
+            extraDoneChecks: [],
+            commits: [],
             skills: [],
         });
     });
@@ -128,6 +171,17 @@ describe('resolveContext', () => {
                 projectEssentials: [],
             }).projectEssentials,
         ).toEqual([]);
+    });
+
+    test('lets the context replace the detected rule sets and tooling config', () => {
+        const context = resolveContext(detected, {
+            description: 'a',
+            ruleSets: [],
+            toolingConfig: ['Makefile'],
+        });
+
+        expect(context.ruleSets).toEqual([]);
+        expect(context.toolingConfig).toEqual(['Makefile']);
     });
 
     test('ignores undefined values', () => {

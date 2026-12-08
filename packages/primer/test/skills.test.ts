@@ -220,6 +220,8 @@ describe('symlinks', () => {
         const templates = scratch();
 
         mkdirSync(join(templates, 'skills', 'linked'), { recursive: true });
+        writeFileSync(join(templates, 'AGENTS.md.tmpl'), '# x\n');
+        writeFileSync(join(templates, 'CLAUDE.md.tmpl'), '# x\n');
         writeFileSync(join(templates, 'skills', 'linked', 'SKILL.md'), '# x\n');
         symlinkSync(
             fileURLToPath(new URL('./render.test.ts', import.meta.url)),

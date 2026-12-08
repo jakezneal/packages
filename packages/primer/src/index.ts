@@ -2,7 +2,7 @@ export { PrimerContextError } from './context';
 export { detectContext } from './detect';
 export { prime } from './scaffold';
 export { listSkills } from './templates';
-export { PackageManager, SkipReason } from './types';
+export { PackageManager, RuleSet, SkipReason } from './types';
 export type {
     DetectedContext,
     OverwriteTarget,
@@ -10,6 +10,7 @@ export type {
     PrimeOptions,
     PrimeResult,
     PrimerContext,
+    RuleSetType,
     SkipReasonType,
     Skipped,
 } from './types';

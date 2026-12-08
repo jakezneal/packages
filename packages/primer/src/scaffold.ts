@@ -15,7 +15,9 @@ import {
     skillsDirIn,
 } from './templates';
 import {
+    RuleSet,
     SkipReason,
+    type DetectedContext,
     type OverwriteTarget,
     type PrimeOptions,
     type PrimeResult,
@@ -26,22 +28,63 @@ import {
 const toInline = (items: string[], fallback: string): string =>
     items.length > 0 ? items.map((item) => `\`${item}\``).join(', ') : fallback;
 
-const templateVariables = (
+const dependencyFilePhrases = {
+    'package.json': 'in any `package.json`',
+    'go.mod': 'in `go.mod`',
+} satisfies Record<string, string>;
+
+const isDependencyFile = (
+    file: string,
+): file is keyof typeof dependencyFilePhrases => file in dependencyFilePhrases;
+
+export const templateVariables = (
     context: PrimerContext,
-): Record<string, string | string[]> => ({
-    name: context.name,
-    description: context.description,
-    techStack: context.techStack.join(', '),
-    projectEssentials: context.projectEssentials,
-    extraStopRules: context.extraStopRules,
-    baselineCommands: toInline(
-        context.baselineCommands,
-        "the project's type check, lint and test commands",
-    ),
-    dodCommands: context.dodCommands.map(
-        (command) => `\`${command}\` exits 0.`,
-    ),
-});
+    detected: Pick<DetectedContext, 'dependencyFiles' | 'holaCommand'>,
+): Record<string, string | string[] | boolean> => {
+    const dependencyPhrases = detected.dependencyFiles
+        .filter(isDependencyFile)
+        .map((file) => dependencyFilePhrases[file]);
+
+    return {
+        ...Object.fromEntries(
+            Object.values(RuleSet).map((ruleSet) => [
+                ruleSet,
+                context.ruleSets.includes(ruleSet),
+            ]),
+        ),
+        name: context.name,
+        description: context.description,
+        purpose: context.purpose ?? '',
+        writingStyle: context.writingStyle ?? '',
+        codebase:
+            context.purpose !== undefined ||
+            context.layout.length > 0 ||
+            context.commands.length > 0,
+        techStack: context.techStack.join(', '),
+        layout: context.layout,
+        commands: context.commands,
+        projectEssentials: context.projectEssentials,
+        extraStopRules: context.extraStopRules,
+        commits: context.commits,
+        extraDoneChecks: context.extraDoneChecks,
+        holaCommand: detected.holaCommand,
+        dependencyFiles:
+            dependencyPhrases.length > 0
+                ? ` ${dependencyPhrases.join(' or ')}`
+                : '',
+        toolingConfig:
+            context.toolingConfig.length > 0
+                ? `: ${toInline(context.toolingConfig, '')}`
+                : '',
+        baselineCommands: toInline(
+            context.baselineCommands,
+            "the project's build, type check, lint and test commands, whichever exist",
+        ),
+        dodCommands: context.dodCommands.map(
+            (command) => `\`${command}\` exits 0.`,
+        ),
+    };
+};
 
 type Existing = 'absent' | 'file' | 'other';
 
@@ -91,7 +134,8 @@ export const primeFrom = async (
             ),
         ),
     );
-    const context = resolveContext(detectContext(cwd), given);
+    const detected = detectContext(cwd);
+    const context = resolveContext(detected, given);
     const availableSkills = listSkillsIn(templatesDir);
 
     const unknownSkills = context.skills.filter(
@@ -104,7 +148,7 @@ export const primeFrom = async (
         );
     }
 
-    const variables = templateVariables(context);
+    const variables = templateVariables(context, detected);
 
     const outputs = loadTemplates(templatesDir).map(({ fileName, source }) => ({
         fileName,
