@@ -31,11 +31,6 @@ const initial = {
     skills: [],
 };
 
-const flags = {
-    availableSkills: [],
-    skillsChosen: false,
-};
-
 const answers = (...values: (string | undefined)[]): void => {
     for (const value of values) {
         text.mockResolvedValueOnce(value);
@@ -60,7 +55,8 @@ describe('promptForContext', () => {
 
         const context = await promptForContext({
             initial,
-            ...flags,
+            availableSkills: [],
+            skillsChosen: false,
         });
 
         const messages = text.mock.calls.map(([options]) => options.message);
@@ -90,7 +86,8 @@ describe('promptForContext', () => {
 
         await promptForContext({
             initial,
-            ...flags,
+            availableSkills: [],
+            skillsChosen: false,
         });
 
         expect(note).toHaveBeenCalledTimes(2);
@@ -107,7 +104,8 @@ describe('promptForContext', () => {
 
         const context = await promptForContext({
             initial,
-            ...flags,
+            availableSkills: [],
+            skillsChosen: false,
         });
 
         expect(context.projectEssentials).toEqual(['New one']);
@@ -120,7 +118,8 @@ describe('promptForContext', () => {
 
         const context = await promptForContext({
             initial,
-            ...flags,
+            availableSkills: [],
+            skillsChosen: false,
         });
 
         expect(context.techStack).toEqual(['Go', 'Rust']);
@@ -140,7 +139,8 @@ describe('promptForContext', () => {
 
         const none = await promptForContext({
             initial,
-            ...flags,
+            availableSkills: [],
+            skillsChosen: false,
         });
 
         expect(multiselect).not.toHaveBeenCalled();
@@ -157,7 +157,6 @@ describe('promptForContext', () => {
 
         const chosen = await promptForContext({
             initial: { ...initial, skills: ['b'] },
-            ...flags,
             availableSkills: ['a', 'b'],
             skillsChosen: true,
         });
@@ -176,8 +175,8 @@ describe('promptForContext', () => {
 
         const picked = await promptForContext({
             initial,
-            ...flags,
             availableSkills: ['a', 'b'],
+            skillsChosen: false,
         });
 
         expect(multiselect.mock.calls[0]?.[0]).not.toHaveProperty(

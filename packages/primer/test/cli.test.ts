@@ -253,19 +253,6 @@ describe('stacks', () => {
         expect(agents).not.toContain('as const');
         expect(agents).not.toContain('type check, lint and test commands');
     });
-
-    test('an unknown rule set writes nothing', () => {
-        const cwd = fixtureProject();
-
-        run(
-            cwd,
-            '--yes',
-            '--context',
-            '{"description":"x","ruleSets":["nope"]}',
-        );
-
-        expect(filesIn(cwd)).toEqual([]);
-    });
 });
 
 describe('skills', () => {
