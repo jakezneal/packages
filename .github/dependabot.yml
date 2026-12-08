@@ -12,6 +12,11 @@ updates:
       cooldown:
           default-days: 7
       groups:
+          # JS plugins are alpha, so oxlint and @oxlint/plugins move together within one pinned minor
+          oxlint:
+              patterns:
+                  - 'oxlint'
+                  - '@oxlint/*'
           minor-and-patch:
               patterns:
                   - '*'
@@ -31,9 +36,6 @@ updates:
             versions: ['>=23.0.0']
           # ESLint 10 waits for T-20
           - dependency-name: 'eslint'
-            update-types: ['version-update:semver-major']
-          # @eslint/js follows ESLint, so it waits for T-20 too
-          - dependency-name: '@eslint/js'
             update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions

@@ -33,6 +33,8 @@ packages/
   <name>/test/               Vitest tests, outside `src/` so they are never built or published
 tsconfig.base.json           shared compiler options, extended by every tsconfig
 oxlint.config.ts             root lint config, extends the built @jakezneal/oxlint-config
+tsconfig.json                type-checks oxlint.config.ts only
+.vscode/extensions.json      recommends the oxc extension for editor linting
 scripts/make-package/        generator behind `pnpm run make:package`
 .changeset/                  Changesets config and pending changesets
 .github/                     CI and release workflows and Dependabot config
@@ -48,7 +50,7 @@ scripts/make-package/        generator behind `pnpm run make:package`
 - CI: `.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and inside `release.yml`, whose release job needs it, so nothing is versioned or published unless it passes. It runs the frozen install, a check that `pnpm-lock.yaml` is one YAML document, `pnpm run build`, `pnpm run typecheck`, `pnpm run check`, `pnpm run test` and Hola's `--help`.
 - `turbo.json` defines `build`, `typecheck`, `lint` and `test`. `build`, `typecheck` and `test` depend on `^build`, and `lint` depends on the build of `@jakezneal/oxlint-config`, which the root `oxlint.config.ts` imports.
 - Tests use Vitest 5, a devDependency of each package that has tests (every package except `prettier-config`), with a `test` script of `vitest run`. Each package's `vitest.config.ts` limits the run to `test/**/*.test.ts`. Tests live in `packages/<name>/test/`, outside `src/`, so tsdown never builds or publishes them. Each tsconfig includes `test` and `vitest.config.ts`, so `pnpm run typecheck` and `pnpm run check` cover them like source. `vue-test-utils` runs in jsdom and the other packages in Node. Import `describe`, `test` and `expect` from `vitest` instead of using globals.
-- Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts.
+- Strict TypeScript, with a separate `tsconfig.json` per package. Each package with source has `typecheck` and `lint` scripts. The root `typecheck` script also checks `scripts/make-package` and, through the root `tsconfig.json`, `oxlint.config.ts`, building `@jakezneal/oxlint-config` first because the config imports its types.
 - oxlint lints the repository. The root `oxlint.config.ts` extends the built `@jakezneal/oxlint-config`, and each package's `lint` script is `oxlint --deny-warnings`, which finds that config by walking up from the package folder. The root `lint` script also lints `scripts`, `oxlint.config.ts` and `.prettierrc.mjs`. The config ignores `dist`, turns `import/extensions` off and turns `no-console` off for `packages/hola/src/**` and `scripts/**`. The root `package.json` has `"type": "module"` so Node loads `oxlint.config.ts` without a warning. There are no type-aware rules, so `dot-notation` is not checked. `eslint-disable-next-line` comments are honoured. The `eslint-config-*` packages still use ESLint, but only in their own tests.
 - Prettier uses `.prettierrc.mjs`, which imports the built `@jakezneal/prettier-config`, so build before running it. `pnpm run check` does this for you.
 
@@ -103,7 +105,7 @@ Hola's tests build Hola from source into a temporary directory once per run (abo
 - Add an environment variable. None are needed to build or develop locally.
 - Change tooling config:
     - `.prettierrc.mjs`, `.prettierignore`, `oxlint.config.ts`, `turbo.json`, `pnpm-workspace.yaml` or `.npmrc`
-    - any package's `tsconfig.json` or `vitest.config.ts`, plus `tsconfig.base.json` and `scripts/make-package/tsconfig.json`
+    - any package's `tsconfig.json` or `vitest.config.ts`, plus `tsconfig.base.json`, the root `tsconfig.json` and `scripts/make-package/tsconfig.json`
     - the tsdown flags in the `build` scripts
     - `.changeset/config.json`
     - `.github/workflows/*` and `.github/dependabot.yml`

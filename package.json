@@ -3,7 +3,7 @@
     "private": true,
     "scripts": {
         "build": "turbo build",
-        "typecheck": "turbo run typecheck && tsc --noEmit -p scripts/make-package/tsconfig.json",
+        "typecheck": "turbo run typecheck && turbo run build --filter=@jakezneal/oxlint-config && tsc --noEmit -p scripts/make-package/tsconfig.json && tsc -p tsconfig.json",
         "test": "turbo run test",
         "lint": "turbo run lint && oxlint --deny-warnings scripts oxlint.config.ts .prettierrc.mjs",
         "check": "turbo run build --filter=@jakezneal/prettier-config && prettier --check . && pnpm run lint",
