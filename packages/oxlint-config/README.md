@@ -1,6 +1,6 @@
 # @jakezneal/oxlint-config
 
-Shared oxlint config for TypeScript projects. It is private and not published to npm yet.
+Shared oxlint config for TypeScript projects.
 
 It carries the rules from `@jakezneal/eslint-config-basic` that oxlint has, plus `jakezneal/no-enum`, which reports `enum`, `const enum` and `declare enum` and asks for an `as const` object with a derived `<Name>Type` union instead. The rule comes from a JS plugin, exported as `@jakezneal/oxlint-config/plugin`.
 
@@ -21,3 +21,4 @@ Node 22.18 or later is needed to load a TypeScript config file. If the package h
 - The formatting rules (`arrow-parens`, `comma-dangle`, `indent`, `quotes`, `semi` and the like) and `no-floating-decimal`, which Prettier covers.
 - `no-restricted-syntax`, which `jakezneal/no-enum` replaces.
 - `dot-notation`, which oxlint only offers as a type-aware rule.
+- `import/extensions`, because TypeScript and bundler projects usually import relative files without an extension.

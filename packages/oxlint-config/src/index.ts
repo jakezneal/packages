@@ -50,7 +50,6 @@ const config = defineConfig({
         'prefer-spread': 'error',
         'prefer-template': 'warn',
         yoda: ['warn', 'never', { exceptRange: true, onlyEquality: false }],
-        'import/extensions': ['warn', 'always', { ignorePackages: true }],
         'typescript/ban-ts-comment': 'error',
         'typescript/explicit-module-boundary-types': 'error',
         'typescript/no-duplicate-enum-values': 'error',

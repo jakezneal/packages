@@ -56,7 +56,6 @@
         "typescript": "catalog:",
         "vitest": "catalog:"
     },
-    "private": true,
     "peerDependencies": {
         "oxlint": "~1.97.0"
     },
