@@ -1,6 +1,8 @@
+import { isRecord } from '@jakezneal/cli-kit';
 import { spawnSync } from 'node:child_process';
 import {
     existsSync,
+    mkdirSync,
     mkdtempSync,
     readFileSync,
     readdirSync,
@@ -101,7 +103,12 @@ describe('--help and --version', () => {
     });
 
     test("prints Primer's own version, not the project's", () => {
-        expect(run(fixtureProject(), '--version').output.trim()).toBe('0.1.0');
+        const manifest: unknown = JSON.parse(
+            readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
+        );
+        const version = isRecord(manifest) ? manifest.version : undefined;
+
+        expect(run(fixtureProject(), '--version').output.trim()).toBe(version);
     });
 });
 
@@ -255,19 +262,156 @@ describe('stacks', () => {
     });
 });
 
+const bundledSkills = fileURLToPath(
+    new URL('../templates/skills', import.meta.url),
+);
+
+const installed = (cwd: string): string[] => {
+    const dir = join(cwd, '.claude', 'skills');
+
+    return existsSync(dir) ? readdirSync(dir).sort() : [];
+};
+
+const referenceFiles = (name: string): string[] => {
+    const dir = join(bundledSkills, name, 'references');
+
+    return existsSync(dir)
+        ? readdirSync(dir).map((file) => join('references', file))
+        : [];
+};
+
+const expectByteForByte = (cwd: string, names: string[]): void => {
+    for (const name of names) {
+        for (const file of ['SKILL.md', ...referenceFiles(name)]) {
+            expect(
+                readFileSync(join(cwd, '.claude', 'skills', name, file)),
+            ).toEqual(readFileSync(join(bundledSkills, name, file)));
+        }
+    }
+};
+
+const emptyProject = (files: Record<string, string>): string => {
+    const cwd = mkdtempSync(join(tmpdir(), 'primer-test-'));
+
+    roots.push(cwd);
+
+    for (const [name, content] of Object.entries(files)) {
+        mkdirSync(dirname(join(cwd, name)), { recursive: true });
+        writeFileSync(join(cwd, name), content);
+    }
+
+    return cwd;
+};
+
 describe('skills', () => {
-    test('--skills all says none are available in the shipped package', () => {
-        const { status, output } = run(
-            fixtureProject(),
+    test('--skills all installs every bundled skill and a re-run reports them up to date', () => {
+        const cwd = fixtureProject();
+        const args = ['--yes', '--description', 'x', '--skills', 'all'];
+
+        expect(run(cwd, ...args).status).toBe(0);
+        expect(installed(cwd)).toEqual([
+            'component-tests-and-stories',
+            'db-migration',
+            'make-component',
+        ]);
+        expectByteForByte(cwd, installed(cwd));
+
+        const again = run(cwd, ...args);
+
+        expect(again.status).toBe(0);
+        expect(again.output).toContain('Skill make-component is up to date');
+        expect(again.output).not.toContain('Installed skill');
+    });
+
+    test('--yes without --skills installs nothing', () => {
+        const cwd = fixtureProject();
+
+        expect(run(cwd, '--yes', '--description', 'x').status).toBe(0);
+        expect(existsSync(join(cwd, '.claude'))).toBe(false);
+    });
+
+    test('--skills detected installs the skills for Hola and React', () => {
+        const cwd = emptyProject({
+            'package.json': JSON.stringify({
+                name: 'ui',
+                dependencies: { react: '^19' },
+                devDependencies: { '@jakezneal/hola': '^0.1.0' },
+            }),
+        });
+
+        const { status } = run(
+            cwd,
             '--yes',
             '--description',
             'x',
+            '--stack',
+            'React',
             '--skills',
-            'all',
+            'detected',
         );
 
         expect(status).toBe(0);
-        expect(output).toContain('No skills available');
+        expect(installed(cwd)).toEqual([
+            'component-tests-and-stories',
+            'make-component',
+        ]);
+        expectByteForByte(cwd, installed(cwd));
+    });
+
+    test('--skills detected installs db-migration for a migrations folder', () => {
+        const cwd = emptyProject({
+            'go.mod': 'module example.com/api\n',
+            'migrations/0001_init.sql': 'select 1;\n',
+        });
+
+        const { status } = run(
+            cwd,
+            '--yes',
+            '--description',
+            'a Go API',
+            '--skills',
+            'detected',
+        );
+
+        expect(status).toBe(0);
+        expect(installed(cwd)).toEqual(['db-migration']);
+    });
+
+    test('--skills detected follows the rule sets from --context', () => {
+        const cwd = fixtureProject();
+
+        const { status } = run(
+            cwd,
+            '--yes',
+            '--description',
+            'x',
+            '--context',
+            '{"ruleSets":["migrations"]}',
+            '--skills',
+            'detected',
+        );
+
+        expect(status).toBe(0);
+        expect(installed(cwd)).toEqual(['db-migration']);
+    });
+
+    test('--skills detected says when nothing matches and creates no .claude', () => {
+        const cwd = fixtureProject();
+
+        const { status, output } = run(
+            cwd,
+            '--yes',
+            '--description',
+            'x',
+            '--context',
+            '{"ruleSets":[]}',
+            '--skills',
+            'detected',
+        );
+
+        expect(status).toBe(0);
+        expect(output).toContain('No skills match this project');
+        expect(existsSync(join(cwd, '.claude'))).toBe(false);
     });
 
     test('an unknown skill exits 1, names it and writes nothing', () => {

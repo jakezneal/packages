@@ -9,7 +9,7 @@ A pnpm and Turborepo monorepo of small, reusable front-end tooling packages, pub
 Each package lives in `packages/<name>` with its own `package.json`. Built packages also have `src/`, `dist/` build output and a `tsconfig.json` that extends the root `tsconfig.base.json`.
 
 - `@jakezneal/hola` (`packages/hola`, tsdown): CLI with the `init`, `make:component` and `config` commands. It reads a `.hola.config.*` file and scaffolds Vue or React components with spec and Storybook story files. Binary name: `hola`.
-- `@jakezneal/primer` (`packages/primer`, tsdown): CLI and library that prime a codebase with AI agent instructions. It renders `AGENTS.md` and `CLAUDE.md` from its bundled templates, using values detected from `package.json`, `go.mod`, `*.tf` files and other root files, and passed in by flags, `--context` or prompts, and can copy bundled skills into `.claude/skills/`. Binary name: `primer`. The library entry is `prime()`.
+- `@jakezneal/primer` (`packages/primer`, tsdown): CLI and library that prime a codebase with AI agent instructions. It renders `AGENTS.md` and `CLAUDE.md` from its bundled templates, using values detected from `package.json`, `go.mod`, `*.tf` files and other root files, and passed in by flags, `--context` or prompts, and can copy bundled skills into `.claude/skills/`, pre-selecting the ones that suit the detected rule sets. Binary name: `primer`. The library entry is `prime()`.
 - `@jakezneal/cli-kit` (`packages/cli-kit`, tsdown): prompt wrappers (`select`, `multiselect`, `confirm`, `text`, `promptScope`) and `package.json` readers shared by Hola and Primer.
 - `@jakezneal/eslint-config` (`packages/eslint-config`, tsdown): re-exports the Vue ESLint config until it is archived.
 - `@jakezneal/eslint-config-basic` (`packages/eslint-config-basic`, tsdown): base flat ESLint config for TypeScript files only, an array export that includes typescript-eslint's recommended rules plus the enum, `any`, exported return type and `func-style` rules.
@@ -127,6 +127,8 @@ A change to Hola's output must come with updated golden copies. After an intende
 ### Primer templates
 
 Primer's `templates/AGENTS.md.tmpl` and `templates/CLAUDE.md.tmpl` are product features of the CLI. Edit them only when the task is about Primer's output, and update `packages/primer/test/fixtures/templates/` to match. After an intended change, run `pnpm -F @jakezneal/primer exec vitest run test/render.test.ts --update`, then read the `test/__snapshots__/render.test.ts.snap` diff and include it in the change.
+
+Primer's bundled skills in `packages/primer/templates/skills/<name>/` are product features too. They stay generic: no names of projects or clients and no absolute paths, with framework or tool details in `references/`. Each lists the rule sets it suits in `metadata.primer-rule-sets` in its frontmatter, and `test/templates.test.ts` enforces the format.
 
 ### Changesets and releases
 

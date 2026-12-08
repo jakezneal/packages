@@ -24,7 +24,7 @@ const listKeys = [
 
 const ruleSetIds = Object.values<string>(RuleSet);
 
-const isRuleSet = (value: string): value is RuleSetType =>
+export const isRuleSet = (value: string): value is RuleSetType =>
     ruleSetIds.includes(value);
 
 export const skillNamePattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
