@@ -1,5 +1,11 @@
 # @jakezneal/primer
 
+## 0.3.0
+
+### Minor Changes
+
+- 367af50: Added make-component, component-tests-and-stories and db-migration skills, pre-selected from the detected rule sets
+
 ## 0.2.0
 
 ### Minor Changes
