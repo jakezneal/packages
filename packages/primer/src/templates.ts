@@ -1,7 +1,8 @@
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { skillNamePattern } from './context';
+import { isRuleSet, skillNamePattern } from './context';
+import type { RuleSetType } from './types';
 
 export interface Template {
     fileName: string;
@@ -63,3 +64,58 @@ export const listSkillsIn = (templatesDir: string): string[] => {
 };
 
 export const listSkills = (): string[] => listSkillsIn(bundledTemplatesDir());
+
+const ruleSetsKey = 'primer-rule-sets:';
+
+export const readSkillRuleSets = (skillDir: string): RuleSetType[] => {
+    let lines: string[];
+
+    try {
+        lines = readFileSync(join(skillDir, 'SKILL.md'), 'utf-8').split(
+            /\r?\n/,
+        );
+    } catch {
+        return [];
+    }
+
+    if (lines[0] !== '---') {
+        return [];
+    }
+
+    const end = lines.indexOf('---', 1);
+
+    if (end === -1) {
+        return [];
+    }
+
+    let inMetadata = false;
+
+    for (const line of lines.slice(1, end)) {
+        if (/^\S/.test(line)) {
+            inMetadata = line.trimEnd() === 'metadata:';
+        } else if (inMetadata && line.trim().startsWith(ruleSetsKey)) {
+            const value = line
+                .trim()
+                .slice(ruleSetsKey.length)
+                .trim()
+                .replace(/^(["'])(.*)\1$/, '$2');
+
+            return [...new Set(value.split(/\s+/).filter(isRuleSet))];
+        }
+    }
+
+    return [];
+};
+
+export const suggestSkillsIn = (
+    templatesDir: string,
+    ruleSets: readonly RuleSetType[],
+): string[] =>
+    listSkillsIn(templatesDir).filter((name) =>
+        readSkillRuleSets(join(skillsDirIn(templatesDir), name)).some((id) =>
+            ruleSets.includes(id),
+        ),
+    );
+
+export const suggestSkills = (ruleSets: readonly RuleSetType[]): string[] =>
+    suggestSkillsIn(bundledTemplatesDir(), ruleSets);

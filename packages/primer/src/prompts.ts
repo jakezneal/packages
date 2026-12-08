@@ -63,10 +63,12 @@ const keepOrAdd = async (
 export const promptForContext = async ({
     initial,
     availableSkills,
+    suggestedSkills,
     skillsChosen,
 }: {
     initial: MergedContext;
     availableSkills: string[];
+    suggestedSkills: string[];
     skillsChosen: boolean;
 }): Promise<PrimerContext> => {
     const name = await askRequired('Project name', initial.name);
@@ -111,6 +113,7 @@ export const promptForContext = async ({
                       value: skill,
                       label: skill,
                   })),
+                  initialValues: suggestedSkills,
                   required: false,
                   withoutTerminal,
               })

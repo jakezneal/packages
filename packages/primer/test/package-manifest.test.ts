@@ -53,6 +53,9 @@ describe('the library entry', () => {
     test('does not export the test seam', () => {
         const entry = read('../src/index.ts');
 
-        expect(entry).not.toMatch(/primeFrom|listSkillsIn|templateVariables/);
+        expect(entry).toContain('suggestSkills');
+        expect(entry).not.toMatch(
+            /primeFrom|listSkillsIn|suggestSkillsIn|readSkillRuleSets|templateVariables/,
+        );
     });
 });

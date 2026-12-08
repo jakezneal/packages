@@ -11,7 +11,7 @@ import {
 import { detectContext } from './detect';
 import { promptForContext } from './prompts';
 import { prime } from './scaffold';
-import { listSkills } from './templates';
+import { listSkills, suggestSkills } from './templates';
 import {
     type PrimeResult,
     type PrimerContext,
@@ -31,12 +31,15 @@ const splitList = (value: string): string[] =>
         .map((item) => item.trim())
         .filter((item) => item !== '');
 
-const contextFromArgs = (args: {
-    context?: string;
-    description?: string;
-    stack?: string;
-    skills?: string;
-}): Partial<PrimerContext> => {
+const contextFromArgs = (
+    args: {
+        context?: string;
+        description?: string;
+        stack?: string;
+        skills?: string;
+    },
+    cwd: string,
+): Partial<PrimerContext> => {
     let fromJson: Partial<PrimerContext> = {};
 
     if (args.context) {
@@ -56,16 +59,33 @@ const contextFromArgs = (args: {
     const fromFlags = parsePrimerContext({
         ...(args.description && { description: args.description }),
         ...(args.stack && { techStack: splitList(args.stack) }),
-        ...(args.skills && {
+    });
+
+    const given = { ...fromJson, ...fromFlags };
+
+    if (!args.skills) {
+        return given;
+    }
+
+    if (args.skills === 'detected') {
+        return {
+            ...given,
+            skills: suggestSkills(
+                mergeContext(detectContext(cwd), given).ruleSets,
+            ),
+        };
+    }
+
+    return {
+        ...given,
+        ...parsePrimerContext({
             skills:
                 args.skills === 'all' ? listSkills() : splitList(args.skills),
         }),
-    });
-
-    return { ...fromJson, ...fromFlags };
+    };
 };
 
-const report = (result: PrimeResult, requestedAllSkills: boolean): void => {
+const report = (result: PrimeResult, noSkillsMatched: boolean): void => {
     for (const name of result.files.written) {
         log.success(`Wrote ${name}`);
     }
@@ -86,8 +106,8 @@ const report = (result: PrimeResult, requestedAllSkills: boolean): void => {
         log.warn(`Skipped skill ${name}: ${skipReasons[reason]}`);
     }
 
-    if (requestedAllSkills && listSkills().length === 0) {
-        log.info('No skills available');
+    if (noSkillsMatched) {
+        log.info('No skills match this project');
     }
 };
 
@@ -138,7 +158,8 @@ const main = defineCommand({
         },
         skills: {
             type: 'string',
-            description: 'Comma-separated skill names to install, or "all"',
+            description:
+                'Comma-separated skill names to install, "all", or "detected"',
         },
         context: {
             type: 'string',
@@ -148,23 +169,25 @@ const main = defineCommand({
     },
     async run({ args }) {
         const cwd = process.cwd();
-        const requestedAllSkills = args.skills === 'all';
 
         let given: Partial<PrimerContext>;
 
         try {
-            given = contextFromArgs(args);
+            given = contextFromArgs(args, cwd);
         } catch (error) {
             fail(error);
 
             return;
         }
 
+        const noSkillsMatched =
+            args.skills === 'detected' && given.skills?.length === 0;
+
         if (args.yes) {
             try {
                 report(
                     await prime({ cwd, context: given, force: args.force }),
-                    requestedAllSkills,
+                    noSkillsMatched,
                 );
             } catch (error) {
                 fail(error);
@@ -176,9 +199,12 @@ const main = defineCommand({
         await promptScope(async ({ intro, outro }) => {
             intro('🖌️ Primer');
 
+            const initial = mergeContext(detectContext(cwd), given);
+
             const context = await promptForContext({
-                initial: mergeContext(detectContext(cwd), given),
+                initial,
                 availableSkills: listSkills(),
+                suggestedSkills: suggestSkills(initial.ruleSets),
                 skillsChosen: given.skills !== undefined,
             });
 
@@ -198,7 +224,7 @@ const main = defineCommand({
                         }),
                 });
 
-                report(result, requestedAllSkills);
+                report(result, noSkillsMatched);
                 outro('Primed');
             } catch (error) {
                 if (!(error instanceof PrimerContextError)) {

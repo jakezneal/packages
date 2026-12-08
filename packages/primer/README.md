@@ -22,14 +22,14 @@ pnpm dlx @jakezneal/primer --yes --description "a Vue component library"
 
 ### Flags
 
-| Flag                   | What it does                                                |
-| ---------------------- | ----------------------------------------------------------- |
-| `--yes`, `-y`          | Skip the questions and use the detected and passed values   |
-| `--force`, `-f`        | Replace existing files and skills without asking            |
-| `--description <text>` | What the project is, for example `a Vue component library`  |
-| `--stack <list>`       | Comma-separated tech stack, for example `Vue,TypeScript`    |
-| `--skills <list>`      | Comma-separated skill names to install, or `all`            |
-| `--context <json>`     | A JSON object of context values, for other tools to pass in |
+| Flag                   | What it does                                                 |
+| ---------------------- | ------------------------------------------------------------ |
+| `--yes`, `-y`          | Skip the questions and use the detected and passed values    |
+| `--force`, `-f`        | Replace existing files and skills without asking             |
+| `--description <text>` | What the project is, for example `a Vue component library`   |
+| `--stack <list>`       | Comma-separated tech stack, for example `Vue,TypeScript`     |
+| `--skills <list>`      | Comma-separated skill names to install, `all`, or `detected` |
+| `--context <json>`     | A JSON object of context values, for other tools to pass in  |
 
 Values are layered, lowest first: detection, `--context`, the flags above, then your answers to the questions. Lists replace the detected list instead of adding to it.
 
@@ -106,7 +106,28 @@ Primer doesn't collapse blank lines, so keep a block's trailing blank line insid
 
 Skills come only from the package's own `templates/skills/<name>/` folders. A skill is a folder with a valid name and a `SKILL.md`. Primer copies it byte for byte into `.claude/skills/<name>/`, and doesn't render placeholders in it.
 
-No skills ship yet, so `--skills all` prints "No skills available". To add one, put `templates/skills/<name>/SKILL.md` (plus any files) in the package and release a new version. No code changes.
+Three skills ship. Each one suits a rule set, so Primer suggests it when detection or `--context` turns that rule set on.
+
+| Skill                         | What it covers                                                                                            | Suggested for |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ------------- |
+| `make-component`              | Generating a component with Hola without prompts, choosing its folder and name, then filling in its files | `hola`        |
+| `component-tests-and-stories` | A story per variant, and tests for every prop, state and interaction, with React and Vue references       | `components`  |
+| `db-migration`                | Generating a migration with the project's tool, reviewing its SQL, and never editing an applied one       | `migrations`  |
+
+- The interactive picker opens with the suggested skills ticked. Press Enter to install them, or change the selection.
+- `--skills detected` installs exactly the suggested skills. When none fit, it prints `No skills match this project` and writes no `.claude/` folder.
+- `--yes` on its own still installs no skills.
+
+To add a skill, put `templates/skills/<name>/SKILL.md` (plus any files, such as `references/*.md`) in the package and release a new version. List the rule sets that suit it as a space-separated list under `metadata` in the frontmatter, for example `primer-rule-sets: hola components`. A skill without that key is never suggested but can still be chosen. No code changes.
+
+```yaml
+---
+name: make-component
+description: Create a new UI component. Use when asked to add a component.
+metadata:
+    primer-rule-sets: hola
+---
+```
 
 - Skills are opt-in. Without `--skills` or a `skills` context key, nothing is installed and no `.claude/` folder is created. The picker appears only when a skill exists.
 - An identical skill is reported as up to date and left alone.
@@ -143,6 +164,7 @@ try {
 | `prime(options)`                                                  | Writes the files and skills, and returns what it wrote and skipped                                                |
 | `detectContext(cwd)`                                              | The detected name, package manager, stack, rule sets, tooling config, dependency files, Hola command and commands |
 | `listSkills()`                                                    | The bundled skill names                                                                                           |
+| `suggestSkills(ruleSets)`                                         | The sorted bundled skill names that suit those rule sets                                                          |
 | `PrimerContextError`                                              | The error, with a `problems` list                                                                                 |
 | `PackageManager`, `RuleSet`, `SkipReason`                         | Constants, with `PackageManagerType`, `RuleSetType` and `SkipReasonType` types                                    |
 | `PrimerContext`, `PrimeOptions`, `PrimeResult`, `DetectedContext` | Types                                                                                                             |

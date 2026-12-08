@@ -57,6 +57,7 @@ describe('promptForContext', () => {
             initial,
             availableSkills: [],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
         const messages = text.mock.calls.map(([options]) => options.message);
@@ -88,6 +89,7 @@ describe('promptForContext', () => {
             initial,
             availableSkills: [],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
         expect(note).toHaveBeenCalledTimes(2);
@@ -106,6 +108,7 @@ describe('promptForContext', () => {
             initial,
             availableSkills: [],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
         expect(context.projectEssentials).toEqual(['New one']);
@@ -120,6 +123,7 @@ describe('promptForContext', () => {
             initial,
             availableSkills: [],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
         expect(context.techStack).toEqual(['Go', 'Rust']);
@@ -141,6 +145,7 @@ describe('promptForContext', () => {
             initial,
             availableSkills: [],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
         expect(multiselect).not.toHaveBeenCalled();
@@ -159,6 +164,7 @@ describe('promptForContext', () => {
             initial: { ...initial, skills: ['b'] },
             availableSkills: ['a', 'b'],
             skillsChosen: true,
+            suggestedSkills: [],
         });
 
         expect(multiselect).not.toHaveBeenCalled();
@@ -177,11 +183,33 @@ describe('promptForContext', () => {
             initial,
             availableSkills: ['a', 'b'],
             skillsChosen: false,
+            suggestedSkills: [],
         });
 
-        expect(multiselect.mock.calls[0]?.[0]).not.toHaveProperty(
+        expect(multiselect.mock.calls[0]?.[0]).toHaveProperty(
             'initialValues',
+            [],
         );
         expect(picked.skills).toEqual(['a']);
+
+        answers(
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+        );
+
+        await promptForContext({
+            initial,
+            availableSkills: ['a', 'b'],
+            skillsChosen: false,
+            suggestedSkills: ['b'],
+        });
+
+        expect(multiselect.mock.calls[1]?.[0]).toHaveProperty('initialValues', [
+            'b',
+        ]);
     });
 });
